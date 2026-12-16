@@ -99,13 +99,13 @@ he:{app:"קליל תערוכות",email:"כתובת מייל",sendCode:"שלחו
  newNote:"+ הערה",note:"הערה",save:"שמירה",cancel:"ביטול",onlyMe:"רק אני",teamVis:"כל הצוות",about:"קשור ל-",general:"כללי",photos:"תמונות",del:"מחיקה",delQ:"למחוק את ההערה?",edit:"עריכה",
  all:"הכול",mine:"שלי",teamNotes:"של הצוות",noNotes:"אין עדיין הערות",search:"חיפוש חברה, דוכן או אולם",stands:"דוכנים",meetings:"פגישות",notesHere:"הערות כאן",addNoteHere:"+ הערה כאן",
  offline:"אין חיבור - הערות יישמרו וישלחו כשהחיבור יחזור",pending:"ממתין לשליחה",saved:"נשמר",members:"חברי הצוות",addMember:"הוספה",name:"שם",lang:"שפה",admin:"מנהל",event:"תערוכה",il:"ישראל",
- directory:"כל המציגים",known:"מציגים שאנחנו מכירים",people:"אנשים",ask:"מה לברר",noRes:"לא נמצא",loading:"טוען...",privateHint:"רק את/ה רואה",teamHint:"כל חברי הצוות רואים"},
+ directory:"כל המציגים",known:"מציגים שאנחנו מכירים",people:"אנשים",ask:"מה לברר",noRes:"לא נמצא",loading:"טוען...",privateHint:"רק את/ה רואה",remove:"הסרה",removeQ:"להסיר מהצוות?",importPlan:"עדכון תוכנית (מנהל)",importHint:"קובץ JSON שקלוד הכין - פגישות, מציגים ותערוכות",chooseFile:"בחירת קובץ",imported:"עודכן",teamHint:"כל חברי הצוות רואים"},
 en:{app:"Klil Exhibitions",email:"Email address",sendCode:"Send me a code",code:"Code from the email",enter:"Sign in",codeSent:"We sent a 6-digit code to",back:"Back",notMember:"This address is not on the team list. Ask Roy to add you.",signOut:"Sign out",
  plan:"Plan",halls:"Halls",notes:"Notes",team:"Team",today:"Today",noMeet:"No meetings this day",notBooked:"Not booked",booked:"Booked",attendees:"Attendees",where:"Where",brief:"Background",questions:"Questions",open:"Open",
  newNote:"+ Note",note:"Note",save:"Save",cancel:"Cancel",onlyMe:"Only me",teamVis:"Whole team",about:"About",general:"General",photos:"Photos",del:"Delete",delQ:"Delete this note?",edit:"Edit",
  all:"All",mine:"Mine",teamNotes:"Team",noNotes:"No notes yet",search:"Search company, stand or hall",stands:"Stands",meetings:"Meetings",notesHere:"Notes here",addNoteHere:"+ Note here",
  offline:"Offline - notes are kept and sent when you're back online",pending:"Waiting to send",saved:"Saved",members:"Team members",addMember:"Add",name:"Name",lang:"Language",admin:"Admin",event:"Fair",il:"Israel",
- directory:"All exhibitors",known:"Exhibitors we know",people:"People",ask:"To ask",noRes:"Nothing found",loading:"Loading...",privateHint:"Only you can see it",teamHint:"Everyone on the team can see it"}};
+ directory:"All exhibitors",known:"Exhibitors we know",people:"People",ask:"To ask",noRes:"Nothing found",loading:"Loading...",privateHint:"Only you can see it",remove:"Remove",removeQ:"Remove from the team?",importPlan:"Update plan (admin)",importHint:"JSON file prepared by Claude - meetings, exhibitors, fairs",chooseFile:"Choose file",imported:"Updated",teamHint:"Everyone on the team can see it"}};
 let LANG = localStorage.getItem("kx-lang") || "he";
 const t = k => (T[LANG][k] ?? T.en[k] ?? k);
 function setLang(l){LANG=l;localStorage.setItem("kx-lang",l);document.documentElement.lang=l;document.documentElement.dir=l==="he"?"rtl":"ltr";render();}
@@ -362,8 +362,8 @@ function vTeam(){
   const admin=S.me.role==="admin";
   return `${S.events.length>1?`<div class="lbl">${t("event")}</div><select data-a="ev">${S.events.map(e=>`<option value="${esc(e.id)}" ${S.ev&&e.id===S.ev.id?"selected":""}>${esc(e.name)}</option>`).join("")}</select>`:""}
   <div class="lbl">${t("members")} (${S.members.length})</div>
-  ${S.members.map(m=>`<div class="card"><div class="row"><div style="flex:1"><b>${esc(m.name||m.email)}</b>${m.role==="admin"?`<span class="badge">${t("admin")}</span>`:""}<div class="m" dir="ltr" style="text-align:start">${esc(m.email)}</div></div></div></div>`).join("")}
-  ${admin?`<div class="lbl">${t("addMember")}</div><input id="nm" type="text" placeholder="${t("name")}"><p></p><input id="ne" type="email" placeholder="name@klil.co.il" dir="ltr"><p></p><button class="btn" data-a="addmember">${t("addMember")}</button>`:""}
+  ${S.members.map(m=>`<div class="card"><div class="row"><div style="flex:1"><b>${esc(m.name||m.email)}</b>${m.role==="admin"?`<span class="badge">${t("admin")}</span>`:""}<div class="m" dir="ltr" style="text-align:start">${esc(m.email)}</div></div>${admin&&m.role!=="admin"?`<button class="chip" data-rmmember="${esc(m.email)}">${t("remove")}</button>`:""}</div></div>`).join("")}
+  ${admin?`<div class="lbl">${t("addMember")}</div><input id="nm" type="text" placeholder="${t("name")}"><p></p><input id="ne" type="email" placeholder="name@klil.co.il" dir="ltr"><p></p><button class="btn" data-a="addmember">${t("addMember")}</button><div class="lbl">${t("importPlan")}</div><p class="m">${t("importHint")}</p><label class="btn ghost">${t("chooseFile")}<input type="file" accept=".json,application/json" hidden id="impfile"></label><div id="impres" class="m"></div>`:""}
   <p></p><div class="lbl">${t("lang")}</div><div class="seg"><button class="${LANG==="he"?"on":""}" data-setlang="he">עברית</button><button class="${LANG==="en"?"on":""}" data-setlang="en">English</button></div>
   <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button>`;
 }
@@ -422,7 +422,7 @@ function readNoteForm(){ const d=S.sheet.d; const b=$("#nbody"); if(b) d.body=b.
 
 /* ---------- events ---------- */
 document.addEventListener("click",async e=>{
-  const el=e.target.closest("[data-a],[data-tab],[data-day],[data-meet],[data-ex],[data-hall],[data-nf],[data-vis],[data-editnote],[data-view],[data-rmnew],[data-rmold],[data-setlang]");
+  const el=e.target.closest("[data-a],[data-tab],[data-day],[data-meet],[data-ex],[data-hall],[data-nf],[data-vis],[data-editnote],[data-view],[data-rmnew],[data-rmold],[data-setlang],[data-rmmember]");
   if(!el) return;
   const a=el.dataset.a;
   if(a==="closebg"&&e.target!==el) return;
@@ -433,6 +433,7 @@ document.addEventListener("click",async e=>{
   if(el.dataset.hall){S.sheet={type:"hall",id:el.dataset.hall};render();return;}
   if(el.dataset.nf){S.nf=el.dataset.nf;render();return;}
   if(el.dataset.setlang){setLang(el.dataset.setlang);return;}
+  if(el.dataset.rmmember){if(!confirm(t("removeQ")+" "+el.dataset.rmmember))return; const r=await sb.from("members").delete().eq("email",el.dataset.rmmember); if(r.error){toast(r.error.message);return;} const m=await sb.from("members").select("*"); S.members=m.data||S.members; render(); return;}
   if(el.dataset.vis){readNoteForm();S.sheet.d.visibility=el.dataset.vis;localStorage.setItem("kx-vis",el.dataset.vis);render();return;}
   if(el.dataset.editnote){const n=S.notes.find(x=>x.id===el.dataset.editnote); if(n) openNote({id:n.id,body:n.body,visibility:n.visibility,meeting_id:n.meeting_id,exhibitor_id:n.exhibitor_id}); return;}
   if(el.dataset.view){e.stopPropagation();const u=S.urls[el.dataset.view]; if(u){const v=document.createElement("div");v.className="viewer";v.innerHTML=`<img src="${u}" alt=""><button class="x">✕</button>`;v.onclick=()=>v.remove();document.body.appendChild(v);} return;}
@@ -454,6 +455,16 @@ document.addEventListener("click",async e=>{
 });
 document.addEventListener("change",async e=>{
   if(e.target.matches("select[data-a=ev]")){S.ev=S.events.find(x=>x.id===e.target.value);localStorage.setItem("kx-ev",S.ev.id);S.day=null;S.urls={};await loadEvent();render();}
+  if(e.target.id==="impfile"){const f=e.target.files[0]; if(!f) return; const out=$("#impres"); try{
+    const j=JSON.parse(await f.text()); const res=[];
+    for(const [tbl,key] of [["events","events"],["meetings","meetings"],["exhibitors","exhibitors"]]){
+      const rows=(j[key]||[]).map(r=>tbl==="events"?{id:r.id,data:r.data,updated_at:new Date().toISOString()}:{id:r.id,event_id:r.event_id,data:r.data,updated_at:new Date().toISOString()});
+      for(let i=0;i<rows.length;i+=200){const r=await sb.from(tbl).upsert(rows.slice(i,i+200)); if(r.error) throw r.error;}
+      if(j.delete&&j.delete[key]&&j.delete[key].length){const r=await sb.from(tbl).delete().in("id",j.delete[key]); if(r.error) throw r.error;}
+      res.push(tbl+": "+rows.length);
+    }
+    out.textContent=t("imported")+" - "+res.join(", "); localStorage.removeItem("kx-cache"); await loadAll();
+  }catch(err){out.textContent=String(err.message||err);} return;}
   if(e.target.id==="nfile"){readNoteForm(); for(const f of e.target.files){S.sheet.d.newPhotos.push(await shrink(f));} render();}
 });
 document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$("#q");q.focus();try{q.setSelectionRange(pos,pos);}catch(_){}}});
