@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#002447">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Klil Fairs">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Klil Exhibitions</title>
+<style>
+:root{--bg:#EEF2F4;--card:#fff;--ink:#0D1C2C;--mute:#5B6B7A;--line:#D6DEE4;--navy:#002447;--orange:#EA8E56;--teal:#0B7A72;--soft:#E2EAF0;--warn:#B4561C;--r:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1622;--card:#13212F;--ink:#E8EEF3;--mute:#93A4B3;--line:#24384A;--navy:#BDCCD4;--soft:#1B2D3E;--teal:#3FB8AC}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;display:flex;align-items:center;gap:10px}
+header img{height:28px}
+.logo-w{display:none}
+@media (prefers-color-scheme:dark){.logo-b{display:none}.logo-w{display:block}}
+.ht{flex:1;min-width:0}
+.ht small{display:block;color:var(--orange);font-size:12px;font-weight:600;letter-spacing:.04em}
+.ht b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-size:14px;cursor:pointer}
+main{padding:12px 16px calc(84px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+nav{position:fixed;bottom:0;inset-inline:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 0 12px;font-size:13px;color:var(--mute);cursor:pointer;border-top:3px solid transparent}
+nav button.on{color:var(--ink);font-weight:600;border-top-color:var(--orange)}
+nav .ic{display:block;font-size:20px;line-height:1.1}
+h2{font-size:18px;margin:16px 0 8px}
+.lbl{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:8px 0}
+.card.tap{cursor:pointer}
+.row{display:flex;gap:10px;align-items:baseline}
+.t{font-variant-numeric:tabular-nums;font-weight:600;min-width:46px}
+.m{color:var(--mute);font-size:14px}
+.badge{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;background:var(--soft);color:var(--ink);margin-inline-start:6px;white-space:nowrap}
+.badge.nb{background:#FBE7DA;color:#8A3E12}
+@media (prefers-color-scheme:dark){.badge.nb{background:#4A2A16;color:#F6C9A9}}
+.badge.team{background:#DDF1EE;color:#0B5F58}
+@media (prefers-color-scheme:dark){.badge.team{background:#123B37;color:#9BE0D8}}
+.days{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}
+.days button{flex:none}
+.chip.on{background:var(--navy);color:var(--card);border-color:var(--navy)}
+.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--navy);color:#fff;font-weight:600;cursor:pointer}
+@media (prefers-color-scheme:dark){.btn{background:var(--orange);color:#1A1208}}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5}
+input[type=text],input[type=email],input[type=search],textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--card)}
+textarea{min-height:140px;resize:vertical}
+.fab{position:fixed;inset-inline-end:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:6;border:0;border-radius:999px;background:var(--orange);color:#1A1208;font-weight:700;padding:13px 18px;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+.sh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.sh b{flex:1;font-size:17px}
+.x{border:0;background:var(--soft);border-radius:999px;width:32px;height:32px;cursor:pointer;font-size:16px}
+.brief{font-size:15px}
+.brief ul{margin:4px 0;padding-inline-start:20px}
+.brief p{margin:6px 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--card);padding:10px;cursor:pointer}
+.seg button.on{background:var(--navy);color:var(--card);font-weight:600}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;background:var(--soft)}
+.thumbs .add{width:84px;height:84px;border:1px dashed var(--mute);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--mute);cursor:pointer}
+.ph{position:relative}
+.ph button{position:absolute;top:-6px;inset-inline-end:-6px;border:0;border-radius:999px;width:22px;height:22px;background:var(--ink);color:var(--bg);font-size:12px;cursor:pointer}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.hgrid button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 0;cursor:pointer;font-weight:600}
+.hgrid button.mine{border-bottom:3px solid var(--orange)}
+.hgrid button small{display:block;font-weight:400;color:var(--mute);font-size:11px}
+.note-body{white-space:pre-wrap;margin-top:6px}
+.empty{color:var(--mute);text-align:center;padding:24px 8px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;z-index:30;font-size:14px}
+.login{max-width:420px;margin:40px auto;padding:0 16px}
+.login img{height:44px;margin-bottom:8px}
+.viewer{position:fixed;inset:0;z-index:40;background:#000;display:flex;align-items:center;justify-content:center}
+.viewer img{max-width:100%;max-height:100%}
+.viewer button{position:absolute;top:calc(env(safe-area-inset-top) + 10px);inset-inline-end:12px}
+.off{background:#FFF1C2;color:#6B4E00;text-align:center;font-size:13px;padding:4px}
+a{color:var(--teal)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="supabase.min.js"></script>
+<script>
+"use strict";
+const SB_URL = "https://dkolsffdvzugfhyizzaw.supabase.co";
+const SB_KEY = "sb_publishable_Ov_oy9ihpK7LhypmgC-CVA_sUKPY9TD";
+const sb = (window.__mockSB || supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}));
+
+/* ---------- text ---------- */
+const T = {
+he:{app:"קליל תערוכות",email:"כתובת מייל",sendCode:"שלחו לי קוד",code:"הקוד מהמייל",enter:"כניסה",codeSent:"שלחנו קוד בן 6 ספרות אל",back:"חזרה",notMember:"הכתובת הזו לא ברשימת הצוות. בקשו מרועי להוסיף אתכם.",signOut:"יציאה",
+ plan:"תוכנית",halls:"אולמות",notes:"הערות",team:"צוות",today:"היום",noMeet:"אין פגישות ביום הזה",notBooked:"לא סגור",booked:"סגור",attendees:"משתתפים",where:"מיקום",brief:"רקע",questions:"שאלות",open:"פתוח",
+ newNote:"+ הערה",note:"הערה",save:"שמירה",cancel:"ביטול",onlyMe:"רק אני",teamVis:"כל הצוות",about:"קשור ל-",general:"כללי",photos:"תמונות",del:"מחיקה",delQ:"למחוק את ההערה?",edit:"עריכה",
+ all:"הכול",mine:"שלי",teamNotes:"של הצוות",noNotes:"אין עדיין הערות",search:"חיפוש חברה, דוכן או אולם",stands:"דוכנים",meetings:"פגישות",notesHere:"הערות כאן",addNoteHere:"+ הערה כאן",
+ offline:"אין חיבור - הערות יישמרו וישלחו כשהחיבור יחזור",pending:"ממתין לשליחה",saved:"נשמר",members:"חברי הצוות",addMember:"הוספה",name:"שם",lang:"שפה",admin:"מנהל",event:"תערוכה",il:"ישראל",
+ directory:"כל המציגים",known:"מציגים שאנחנו מכירים",people:"אנשים",ask:"מה לברר",noRes:"לא נמצא",loading:"טוען...",privateHint:"רק את/ה רואה",teamHint:"כל חברי הצוות רואים"},
+en:{app:"Klil Exhibitions",email:"Email address",sendCode:"Send me a code",code:"Code from the email",enter:"Sign in",codeSent:"We sent a 6-digit code to",back:"Back",notMember:"This address is not on the team list. Ask Roy to add you.",signOut:"Sign out",
+ plan:"Plan",halls:"Halls",notes:"Notes",team:"Team",today:"Today",noMeet:"No meetings this day",notBooked:"Not booked",booked:"Booked",attendees:"Attendees",where:"Where",brief:"Background",questions:"Questions",open:"Open",
+ newNote:"+ Note",note:"Note",save:"Save",cancel:"Cancel",onlyMe:"Only me",teamVis:"Whole team",about:"About",general:"General",photos:"Photos",del:"Delete",delQ:"Delete this note?",edit:"Edit",
+ all:"All",mine:"Mine",teamNotes:"Team",noNotes:"No notes yet",search:"Search company, stand or hall",stands:"Stands",meetings:"Meetings",notesHere:"Notes here",addNoteHere:"+ Note here",
+ offline:"Offline - notes are kept and sent when you're back online",pending:"Waiting to send",saved:"Saved",members:"Team members",addMember:"Add",name:"Name",lang:"Language",admin:"Admin",event:"Fair",il:"Israel",
+ directory:"All exhibitors",known:"Exhibitors we know",people:"People",ask:"To ask",noRes:"Nothing found",loading:"Loading...",privateHint:"Only you can see it",teamHint:"Everyone on the team can see it"}};
+let LANG = localStorage.getItem("kx-lang") || "he";
+const t = k => (T[LANG][k] ?? T.en[k] ?? k);
+function setLang(l){LANG=l;localStorage.setItem("kx-lang",l);document.documentElement.lang=l;document.documentElement.dir=l==="he"?"rtl":"ltr";render();}
+setLang.init = () => {document.documentElement.lang=LANG;document.documentElement.dir=LANG==="he"?"rtl":"ltr";};
+setLang.init();
+
+/* ---------- state ---------- */
+const S = {user:null, me:null, members:[], events:[], ev:null, meetings:[], exhibitors:[], dir:null, notes:[], photos:[], urls:{}, tab:localStorage.getItem("kx-tab")||"plan", day:null, nf:"all", q:"", sheet:null, login:{step:"email",email:"",err:""}, online:navigator.onLine, pending:[]};
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = s => document.querySelector(s);
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
+const cacheGet = k => {try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}};
+const cacheSet = (k,v) => {try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* ---------- small IndexedDB outbox (offline notes + photos) ---------- */
+const OB = {
+  db:null,
+  open(){return this.db||(this.db=new Promise((res,rej)=>{const r=indexedDB.open("kx-outbox",1);r.onupgradeneeded=()=>r.result.createObjectStore("q",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));},
+  async all(){const db=await this.open();return new Promise(res=>{const r=db.transaction("q").objectStore("q").getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([]);});},
+  async put(x){const db=await this.open();return new Promise(res=>{const tx=db.transaction("q","readwrite");tx.objectStore("q").put(x);tx.oncomplete=res;});},
+  async del(id){const db=await this.open();return new Promise(res=>{const tx=db.transaction("q","readwrite");tx.objectStore("q").delete(id);tx.oncomplete=res;});}
+};
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16)}));
+
+/* ---------- auth ---------- */
+async function boot(){
+  const {data} = await sb.auth.getSession();
+  S.user = data.session?.user || null;
+  sb.auth.onAuthStateChange((_e,session)=>{const u=session?.user||null; if((u&&u.id)!==(S.user&&S.user.id)){S.user=u; if(u) loadAll(); else render();}});
+  if(S.user) await loadAll(); else render();
+}
+async function sendCode(){
+  const email=($("#em").value||"").trim().toLowerCase(); if(!email) return;
+  S.login={step:"email",email,err:"",busy:true}; render();
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
+  S.login={step:error?"email":"code",email,err:error?error.message:""}; render();
+}
+async function verifyCode(){
+  const token=($("#cd").value||"").replace(/\D/g,""); if(token.length<6) return;
+  S.login.busy=true; render();
+  const {data,error}=await sb.auth.verifyOtp({email:S.login.email,token,type:"email"});
+  if(error){S.login.err=error.message;S.login.busy=false;render();return;}
+  S.user=data.user; await loadAll();
+}
+async function signOut(){await sb.auth.signOut(); S.user=null; S.me=null; render();}
+
+/* ---------- data ---------- */
+async function loadAll(){
+  const email=(S.user.email||"").toLowerCase();
+  const cached=cacheGet("kx-cache");
+  if(cached && cached.email===email){Object.assign(S,cached.data); render();}
+  try{
+    const m=await sb.from("members").select("*");
+    if(m.error) throw m.error;
+    S.members=m.data||[];
+    S.me=S.members.find(x=>x.email.toLowerCase()===email)||null;
+    if(!S.me){render();return;}
+    if(!localStorage.getItem("kx-lang") && S.me.lang){LANG=S.me.lang;setLang.init();}
+    const e=await sb.from("events").select("*"); S.events=(e.data||[]).map(r=>({id:r.id,...r.data}));
+    const evId=localStorage.getItem("kx-ev"); S.ev=S.events.find(x=>x.id===evId)||pickEvent();
+    await loadEvent();
+    cacheSet("kx-cache",{email,data:{members:S.members,me:S.me,events:S.events,ev:S.ev,meetings:S.meetings,exhibitors:S.exhibitors,notes:S.notes,photos:S.photos}});
+  }catch(err){ if(!cached) {S.loadErr=String(err.message||err);} }
+  S.pending=await OB.all();
+  render(); flush();
+}
+function pickEvent(){const now=new Date().toISOString().slice(0,10);const up=S.events.filter(e=>(e.days||[]).some(d=>d.date>=now)).sort((a,b)=>a.days[0].date.localeCompare(b.days[0].date));return up[0]||S.events[S.events.length-1]||null;}
+async function loadEvent(){
+  if(!S.ev) return;
+  const id=S.ev.id;
+  const [mt,ex,nt,ph]=await Promise.all([
+    sb.from("meetings").select("*").eq("event_id",id),
+    sb.from("exhibitors").select("*").eq("event_id",id),
+    sb.from("notes").select("*").eq("event_id",id).order("created_at",{ascending:false}),
+    sb.from("photos").select("*").eq("event_id",id).order("created_at",{ascending:true})]);
+  S.meetings=(mt.data||[]).map(r=>({id:r.id,...r.data})).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  S.exhibitors=(ex.data||[]).map(r=>({id:r.id,...r.data}));
+  S.notes=nt.data||[]; S.photos=ph.data||[];
+  if(!S.day){const now=new Date().toISOString().slice(0,10);const d=(S.ev.days||[]).find(d=>d.date===now);S.day=(d||(S.ev.days||[])[0]||{}).date;}
+  loadDir();
+}
+async function loadDir(){
+  S.dir=null; if(!S.ev||!S.ev.dirFile) return;
+  const k="kx-dir-"+S.ev.id; const c=cacheGet(k); if(c){S.dir=c;}
+  try{const r=await fetch(S.ev.dirFile,{cache:"no-cache"}); if(r.ok){S.dir=await r.json(); cacheSet(k,S.dir);} }catch(e){}
+  if(S.tab==="halls") render();
+}
+async function refreshNotes(){
+  if(!S.ev) return;
+  const [nt,ph]=await Promise.all([sb.from("notes").select("*").eq("event_id",S.ev.id).order("created_at",{ascending:false}),sb.from("photos").select("*").eq("event_id",S.ev.id).order("created_at",{ascending:true})]);
+  if(!nt.error) S.notes=nt.data||[]; if(!ph.error) S.photos=ph.data||[];
+  S.pending=await OB.all(); render();
+}
+async function signedUrls(paths){
+  const need=paths.filter(p=>!S.urls[p]); if(!need.length||!S.online) return;
+  const {data}=await sb.storage.from("photos").createSignedUrls(need,3600*12);
+  (data||[]).forEach(d=>{if(d.signedUrl) S.urls[d.path]=d.signedUrl;});
+  document.querySelectorAll("img[data-p]").forEach(i=>{const u=S.urls[i.dataset.p]; if(u&&i.src!==u) i.src=u;});
+}
+
+/* ---------- saving notes (online or queued) ---------- */
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});
+    const max=1600, s=Math.min(1,max/Math.max(img.width,img.height));
+    const c=document.createElement("canvas"); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    return await new Promise(res=>c.toBlob(res,"image/jpeg",0.82));
+  }catch(e){return file;} finally{URL.revokeObjectURL(url);}
+}
+async function saveNote(d){
+  // d: {id?, body, visibility, meeting_id, exhibitor_id, stand, newPhotos:[Blob], removePhotos:[path]}
+  const item={id:d.id||uuid(), isNew:!d.id, note:{event_id:S.ev.id, meeting_id:d.meeting_id||null, exhibitor_id:d.exhibitor_id||null, body:d.body, visibility:d.visibility}, photos:d.newPhotos||[], remove:d.removePhotos||[], ts:Date.now()};
+  await OB.put(item); S.pending=await OB.all(); render(); flush();
+}
+let flushing=false;
+async function flush(){
+  if(flushing||!S.online||!S.user||!S.me) return; flushing=true;
+  try{
+    for(const it of await OB.all()){
+      const n={...it.note};
+      if(it.isNew){ n.id=it.id; const r=await sb.from("notes").upsert(n); if(r.error) throw r.error; }
+      else { n.updated_at=new Date().toISOString(); const r=await sb.from("notes").update(n).eq("id",it.id); if(r.error) throw r.error; }
+      for(const b of it.photos){
+        const path=S.user.id+"/"+uuid()+".jpg";
+        const up=await sb.storage.from("photos").upload(path,b,{contentType:"image/jpeg"}); if(up.error) throw up.error;
+        const r=await sb.from("photos").insert({path,note_id:it.id,event_id:n.event_id,meeting_id:n.meeting_id,exhibitor_id:n.exhibitor_id,visibility:n.visibility}); if(r.error) throw r.error;
+      }
+      if(!it.isNew){ await sb.from("photos").update({visibility:n.visibility,meeting_id:n.meeting_id,exhibitor_id:n.exhibitor_id}).eq("note_id",it.id); }
+      for(const p of it.remove){ await sb.from("photos").delete().eq("path",p); await sb.storage.from("photos").remove([p]); }
+      await OB.del(it.id);
+    }
+    await refreshNotes();
+  }catch(e){ console.warn("flush",e); }
+  flushing=false;
+}
+async function deleteNote(id){
+  if(!confirm(t("delQ"))) return;
+  const ps=S.photos.filter(p=>p.note_id===id).map(p=>p.path);
+  if(ps.length){ await sb.from("photos").delete().eq("note_id",id); await sb.storage.from("photos").remove(ps); }
+  const r=await sb.from("notes").delete().eq("id",id); if(r.error){toast(r.error.message);return;}
+  S.sheet=null; await refreshNotes();
+}
+addEventListener("online",()=>{S.online=true;render();flush();});
+addEventListener("offline",()=>{S.online=false;render();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.me){flush(); if(S.online) refreshNotes();}});
+
+/* ---------- helpers ---------- */
+function ilTime(date,hhmm){
+  if(!date||!hhmm||!S.ev||!S.ev.tz) return "";
+  try{
+    const [h,m]=hhmm.split(":").map(Number); const guess=new Date(date+"T"+hhmm+":00Z");
+    const off=tz=>{const p=new Intl.DateTimeFormat("en-GB",{timeZone:tz,hour:"2-digit",minute:"2-digit",hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(guess);const g=k=>+p.find(x=>x.type===k).value;return (Date.UTC(g("year"),g("month")-1,g("day"),g("hour"),g("minute"))-guess.getTime())/60000;};
+    const d=off(S.ev.homeTz||"Asia/Jerusalem")-off(S.ev.tz); if(!d) return "";
+    const mins=(h*60+m+d+1440)%1440; return String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0");
+  }catch(e){return "";}
+}
+function md(s){
+  const lines=esc(s||"").split(/\n/); let out="",ul=false;
+  for(const L of lines){const b=L.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+    if(/^\s*[-*]\s+/.test(L)){if(!ul){out+="<ul>";ul=true;} out+="<li>"+b.replace(/^\s*[-*]\s+/,"")+"</li>";}
+    else{if(ul){out+="</ul>";ul=false;} if(b.trim()) out+="<p>"+b+"</p>";}}
+  return out+(ul?"</ul>":"");
+}
+const hallOf = s => { s=String(s||"").toUpperCase().trim(); const m=s.match(/^([A-Z]\d)\./)||s.match(/^(\d+A?)(?=[A-Z]\d)/)||s.match(/^([A-Z]\d)/); return m?m[1]:""; };
+const memberName = email => { const m=S.members.find(x=>x.email.toLowerCase()===String(email||"").toLowerCase()); return m?(m.name||m.email):(email||""); };
+function fmtTime(iso){try{return new Date(iso).toLocaleString(LANG==="he"?"he-IL":"en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"});}catch(e){return iso;}}
+function linkLabel(n){
+  if(n.meeting_id){const m=S.meetings.find(x=>x.id===n.meeting_id); if(m) return m.title+(m.stand?" · "+m.stand:"");}
+  if(n.exhibitor_id){const x=S.exhibitors.find(e=>e.id===n.exhibitor_id)||(S.dir||[]).find(e=>e.id===n.exhibitor_id); if(x) return x.name+(x.stand?" · "+x.stand:""); return n.exhibitor_id;}
+  return t("general");
+}
+function allNotes(){
+  const pend=S.pending.map(p=>({id:p.id,_pending:true,author:S.user.id,author_email:S.user.email,created_at:new Date(p.ts).toISOString(),...p.note}));
+  const ids=new Set(pend.map(p=>p.id));
+  return pend.concat(S.notes.filter(n=>!ids.has(n.id)));
+}
+
+/* ---------- render ---------- */
+function render(){
+  const app=$("#app");
+  if(!S.user){ app.innerHTML=vLogin(); return; }
+  if(!S.me){ app.innerHTML=S.members.length||S.loadErr!==undefined?`<div class="login"><img class="logo-b" src="logo-blue.png" alt="Klil"><img class="logo-w" src="logo-white.png" alt="Klil"><p>${esc(S.user.email)}</p><p>${t("notMember")}</p>${S.loadErr?`<p class="m">${esc(S.loadErr)}</p>`:""}<button class="btn ghost" data-a="signout">${t("signOut")}</button></div>`:`<div class="empty">${t("loading")}</div>`; return; }
+  const tabs=[["plan","🗓"],["halls","🏛"],["notes","📝"],["team","👥"]];
+  app.innerHTML=`<header><img class="logo-b" src="logo-blue.png" alt="Klil"><img class="logo-w" src="logo-white.png" alt="Klil"><div class="ht"><small>${LANG==="he"?"תערוכות":"EXHIBITIONS"}</small><b>${esc(S.ev?S.ev.name:"")}</b></div><button class="chip" data-a="lang">${LANG==="he"?"EN":"עב"}</button></header>
+  ${S.online?"":`<div class="off">${t("offline")}</div>`}
+  <main>${S.tab==="plan"?vPlan():S.tab==="halls"?vHalls():S.tab==="notes"?vNotes():vTeam()}</main>
+  ${S.tab!=="team"?`<button class="fab" data-a="newnote">${t("newNote")}</button>`:""}
+  <nav>${tabs.map(([k,i])=>`<button class="${S.tab===k?"on":""}" data-tab="${k}"><span class="ic">${i}</span>${t(k)}</button>`).join("")}</nav>
+  ${S.sheet?`<div class="sheet" data-a="closebg"><div>${vSheet()}</div></div>`:""}`;
+  const paths=[...app.querySelectorAll("img[data-p]")].map(i=>i.dataset.p); if(paths.length) signedUrls(paths);
+}
+function vLogin(){
+  const L=S.login;
+  return `<div class="login"><img class="logo-b" src="logo-blue.png" alt="Klil"><img class="logo-w" src="logo-white.png" alt="Klil">
+  <h2>${t("app")}</h2>
+  ${L.step==="email"?`<label class="lbl" for="em">${t("email")}</label><input id="em" type="email" inputmode="email" autocomplete="email" value="${esc(L.email)}" placeholder="name@klil.co.il"><p></p><button class="btn full" data-a="send" ${L.busy?"disabled":""}>${t("sendCode")}</button>`
+  :`<p>${t("codeSent")} <b dir="ltr">${esc(L.email)}</b></p><label class="lbl" for="cd">${t("code")}</label><input id="cd" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" dir="ltr"><p></p><button class="btn full" data-a="verify" ${L.busy?"disabled":""}>${t("enter")}</button><p></p><button class="btn ghost full" data-a="loginback">${t("back")}</button>`}
+  ${L.err?`<p style="color:var(--warn)">${esc(L.err)}</p>`:""}
+  <p></p><button class="chip" data-a="lang">${LANG==="he"?"English":"עברית"}</button></div>`;
+}
+function vPlan(){
+  const days=(S.ev&&S.ev.days)||[];
+  const evs=S.events.length>1?`<select data-a="ev" aria-label="${t("event")}">${S.events.map(e=>`<option value="${esc(e.id)}" ${S.ev&&e.id===S.ev.id?"selected":""}>${esc(e.name)}</option>`).join("")}</select>`:"";
+  const ms=S.meetings.filter(m=>m.date===S.day);
+  return `${evs}<div class="days">${days.map(d=>`<button class="chip ${d.date===S.day?"on":""}" data-day="${d.date}">${esc(d.label||d.date)}</button>`).join("")}</div>
+  ${ms.length?ms.map(m=>{const nn=allNotes().filter(n=>n.meeting_id===m.id).length;return `<div class="card tap" data-meet="${esc(m.id)}"><div class="row"><span class="t">${esc(m.start||"")}</span><div style="flex:1"><b>${esc(m.title)}</b>${m.status==="notbooked"?`<span class="badge nb">${t("notBooked")}</span>`:""}${nn?`<span class="badge">📝 ${nn}</span>`:""}<div class="m">${esc(m.stand||m.where||"")}${m.end?" · "+esc(m.start)+"-"+esc(m.end):""}${ilTime(m.date,m.start)?` · ${t("il")} ${ilTime(m.date,m.start)}`:""}</div>${m.attendees?`<div class="m">${esc(m.attendees)}</div>`:""}</div></div></div>`}).join(""):`<div class="empty">${t("noMeet")}</div>`}`;
+}
+function standItems(){
+  const byKey={};
+  const add=(x,kind)=>{const key=(x.stand||"")+"|"+(x.name||x.title||"").toLowerCase(); if(!byKey[key]) byKey[key]={...x,kind}; };
+  S.exhibitors.forEach(x=>add(x,"known"));
+  (S.dir||[]).forEach(x=>add(x,"dir"));
+  return Object.values(byKey);
+}
+function vHalls(){
+  const q=S.q.trim().toLowerCase();
+  const mineH=new Set(S.meetings.map(m=>hallOf(m.stand)).filter(Boolean));
+  const knownH=new Set(S.exhibitors.map(x=>hallOf(x.stand)).filter(Boolean));
+  const halls=[...new Set([...(S.ev&&S.ev.halls?S.ev.halls.map(h=>String(h.id||h).toUpperCase()).filter(h=>h!=="OUT"):[]),...mineH,...knownH])].filter(Boolean).sort((a,b)=>b.localeCompare(a,undefined,{numeric:true}));
+  let list="";
+  if(q){
+    const items=standItems().filter(x=>((x.name||"")+" "+(x.stand||"")+" "+(x.country||"")).toLowerCase().includes(q)).slice(0,80);
+    list=items.length?items.map(rowEx).join(""):`<div class="empty">${t("noRes")}</div>`;
+  }else{
+    const ks=S.exhibitors.filter(x=>x.known||x.priority||true).sort((a,b)=>String(a.stand).localeCompare(String(b.stand),undefined,{numeric:true}));
+    list=`<div class="lbl">${t("known")} (${ks.length})</div>`+ks.map(rowEx).join("");
+  }
+  return `<input type="search" id="q" placeholder="${t("search")}" value="${esc(S.q)}">
+  ${q?"":`<div class="lbl">${t("halls")}</div><div class="hgrid">${halls.map(h=>{const n=S.exhibitors.filter(x=>hallOf(x.stand)===h).length;return `<button class="${mineH.has(h)?"mine":""}" data-hall="${esc(h)}">${esc(h)}<small>${n||""}</small></button>`}).join("")}</div>`}
+  ${list}`;
+}
+function rowEx(x){
+  const nn=allNotes().filter(n=>n.exhibitor_id===x.id).length;
+  const meet=S.meetings.find(m=>m.exhibitor===x.id);
+  return `<div class="card tap" data-ex="${esc(x.id)}"><div class="row"><span class="t" dir="ltr">${esc(x.stand||"")}</span><div style="flex:1"><b>${esc(x.name)}</b>${meet?`<span class="badge">${esc(meet.start)}</span>`:""}${nn?`<span class="badge">📝 ${nn}</span>`:""}${x.country?`<div class="m">${esc(x.country)}</div>`:""}</div></div></div>`;
+}
+function noteCard(n){
+  const mine=n.author===S.user.id, ph=S.photos.filter(p=>p.note_id===n.id);
+  const pend=n._pending?S.pending.find(p=>p.id===n.id):null;
+  return `<div class="card ${mine&&!n._pending?"tap":""}" ${mine&&!n._pending?`data-editnote="${esc(n.id)}"`:""}>
+  <div class="m"><b style="color:var(--ink)">${esc(mine?t("mine"):memberName(n.author_email))}</b> · ${esc(fmtTime(n.created_at))}${n.visibility==="team"?`<span class="badge team">${t("teamVis")}</span>`:`<span class="badge">🔒 ${t("onlyMe")}</span>`}${n._pending?`<span class="badge nb">${t("pending")}</span>`:""}</div>
+  <div class="m">${esc(linkLabel(n))}</div>
+  <div class="note-body">${esc(n.body)}</div>
+  ${ph.length||(pend&&pend.photos.length)?`<div class="thumbs">${ph.map(p=>`<img data-p="${esc(p.path)}" data-view="${esc(p.path)}" alt="">`).join("")}${pend?pend.photos.map(()=>`<span class="add">⏳</span>`).join(""):""}</div>`:""}</div>`;
+}
+function vNotes(){
+  const ns=allNotes().filter(n=>S.nf==="all"||(S.nf==="mine"?n.author===S.user.id:n.visibility==="team"&&n.author!==S.user.id));
+  return `<div class="seg">${["all","mine","teamNotes"].map(k=>`<button class="${(S.nf===k||(k==="teamNotes"&&S.nf==="team"))?"on":""}" data-nf="${k==="teamNotes"?"team":k}">${t(k)}</button>`).join("")}</div>
+  ${ns.length?ns.map(noteCard).join(""):`<div class="empty">${t("noNotes")}</div>`}`;
+}
+function vTeam(){
+  const admin=S.me.role==="admin";
+  return `${S.events.length>1?`<div class="lbl">${t("event")}</div><select data-a="ev">${S.events.map(e=>`<option value="${esc(e.id)}" ${S.ev&&e.id===S.ev.id?"selected":""}>${esc(e.name)}</option>`).join("")}</select>`:""}
+  <div class="lbl">${t("members")} (${S.members.length})</div>
+  ${S.members.map(m=>`<div class="card"><div class="row"><div style="flex:1"><b>${esc(m.name||m.email)}</b>${m.role==="admin"?`<span class="badge">${t("admin")}</span>`:""}<div class="m" dir="ltr" style="text-align:start">${esc(m.email)}</div></div></div></div>`).join("")}
+  ${admin?`<div class="lbl">${t("addMember")}</div><input id="nm" type="text" placeholder="${t("name")}"><p></p><input id="ne" type="email" placeholder="name@klil.co.il" dir="ltr"><p></p><button class="btn" data-a="addmember">${t("addMember")}</button>`:""}
+  <p></p><div class="lbl">${t("lang")}</div><div class="seg"><button class="${LANG==="he"?"on":""}" data-setlang="he">עברית</button><button class="${LANG==="en"?"on":""}" data-setlang="en">English</button></div>
+  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button>`;
+}
+function vSheet(){
+  const sh=S.sheet;
+  if(sh.type==="meet"){
+    const m=S.meetings.find(x=>x.id===sh.id); if(!m) return "";
+    const ns=allNotes().filter(n=>n.meeting_id===m.id);
+    return `<div class="sh"><b>${esc(m.title)}</b><button class="x" data-a="close">✕</button></div>
+    <div class="m">${esc(m.date)} · ${esc(m.start)}${m.end?"-"+esc(m.end):""}${ilTime(m.date,m.start)?` (${t("il")} ${ilTime(m.date,m.start)})`:""} ${m.status==="notbooked"?`<span class="badge nb">${t("notBooked")}</span>`:`<span class="badge">${t("booked")}</span>`}</div>
+    ${m.where||m.stand?`<div class="lbl">${t("where")}</div><div>${esc(m.where||m.stand)}</div>`:""}
+    ${m.attendees?`<div class="lbl">${t("attendees")}</div><div>${esc(m.attendees)}</div>`:""}
+    ${m.openItem?`<div class="lbl">${t("open")}</div><div>${esc(m.openItem)}</div>`:""}
+    ${(m.questions||[]).length?`<div class="lbl">${t("questions")}</div><ul>${m.questions.map(q=>`<li>${esc(q.q||q)}</li>`).join("")}</ul>`:""}
+    ${m.brief?`<div class="lbl">${t("brief")}</div><div class="brief" dir="auto">${md(m.brief)}</div>`:""}
+    <div class="lbl">${t("notesHere")} (${ns.length})</div>${ns.map(noteCard).join("")}
+    <p></p><button class="btn full" data-a="notefor" data-m="${esc(m.id)}">${t("addNoteHere")}</button>`;
+  }
+  if(sh.type==="ex"){
+    const x=standItems().find(e=>e.id===sh.id)||{id:sh.id,name:sh.id};
+    const ms=S.meetings.filter(m=>m.exhibitor===x.id||(x.stand&&m.stand===x.stand));
+    const ns=allNotes().filter(n=>n.exhibitor_id===x.id||ms.some(m=>m.id===n.meeting_id));
+    return `<div class="sh"><b>${esc(x.name)}</b><button class="x" data-a="close">✕</button></div>
+    <div class="m" dir="ltr" style="text-align:start">${esc(x.stand||"")}${x.country?" · "+esc(x.country):""}${x.web?` · <a href="${esc(/^http/.test(x.web)?x.web:"https://"+x.web)}" target="_blank" rel="noopener">web</a>`:""}</div>
+    ${x.people?`<div class="lbl">${t("people")}</div><div>${esc(x.people)}</div>`:""}
+    ${x.ask?`<div class="lbl">${t("ask")}</div><div>${esc(x.ask)}</div>`:""}
+    ${ms.length?`<div class="lbl">${t("meetings")}</div>${ms.map(m=>`<div class="card tap" data-meet="${esc(m.id)}"><b>${esc(m.title)}</b> <span class="m">${esc(m.date)} ${esc(m.start)}</span></div>`).join("")}`:""}
+    <div class="lbl">${t("notesHere")} (${ns.length})</div>${ns.map(noteCard).join("")}
+    <p></p><button class="btn full" data-a="notefor" data-x="${esc(x.id)}">${t("addNoteHere")}</button>`;
+  }
+  if(sh.type==="hall"){
+    const items=standItems().filter(x=>hallOf(x.stand)===sh.id).sort((a,b)=>(a.kind===b.kind?0:a.kind==="known"?-1:1)||String(a.stand).localeCompare(String(b.stand),undefined,{numeric:true}));
+    const ms=S.meetings.filter(m=>hallOf(m.stand)===sh.id);
+    return `<div class="sh"><b>${t("halls")} ${esc(sh.id)}</b><button class="x" data-a="close">✕</button></div>
+    ${ms.length?`<div class="lbl">${t("meetings")}</div>${ms.map(m=>`<div class="card tap" data-meet="${esc(m.id)}"><div class="row"><span class="t">${esc(m.start)}</span><div><b>${esc(m.title)}</b> <span class="m">${esc(m.stand)} · ${esc(m.date)}</span></div></div></div>`).join("")}`:""}
+    <div class="lbl">${t("stands")} (${items.length})</div>${items.slice(0,300).map(rowEx).join("")}`;
+  }
+  if(sh.type==="note"){
+    const d=sh.d;
+    const opts=[`<option value="">${t("general")}</option>`].concat(S.meetings.map(m=>`<option value="m:${esc(m.id)}" ${d.meeting_id===m.id?"selected":""}>${esc((m.date||"").slice(5))} ${esc(m.start)} · ${esc(m.title)}</option>`));
+    if(d.exhibitor_id){const x=standItems().find(e=>e.id===d.exhibitor_id); opts.push(`<option value="x:${esc(d.exhibitor_id)}" selected>${esc(x?x.name+" · "+(x.stand||""):d.exhibitor_id)}</option>`);}
+    const existing=d.id?S.photos.filter(p=>p.note_id===d.id&&!(d.removePhotos||[]).includes(p.path)):[];
+    return `<div class="sh"><b>${t("note")}</b><button class="x" data-a="close">✕</button></div>
+    <div class="lbl">${t("about")}</div><select id="nlink">${opts.join("")}</select>
+    <div class="lbl">${t("note")}</div><textarea id="nbody" dir="auto" placeholder="...">${esc(d.body||"")}</textarea>
+    <div class="lbl">${t("photos")}</div><div class="thumbs">${existing.map(p=>`<span class="ph"><img data-p="${esc(p.path)}" alt=""><button data-rmold="${esc(p.path)}">✕</button></span>`).join("")}${(d.newPhotos||[]).map((b,i)=>`<span class="ph"><img src="${URL.createObjectURL(b)}" alt=""><button data-rmnew="${i}">✕</button></span>`).join("")}<label class="add">+<input type="file" accept="image/*" multiple hidden id="nfile"></label></div>
+    <div class="lbl">${d.visibility==="team"?t("teamHint"):t("privateHint")}</div>
+    <div class="seg"><button class="${d.visibility!=="team"?"on":""}" data-vis="private">🔒 ${t("onlyMe")}</button><button class="${d.visibility==="team"?"on":""}" data-vis="team">👥 ${t("teamVis")}</button></div>
+    <p></p><button class="btn full" data-a="savenote">${t("save")}</button>
+    ${d.id?`<p></p><button class="btn ghost full" data-a="delnote">${t("del")}</button>`:""}`;
+  }
+  return "";
+}
+function openNote(d){ S.sheet={type:"note",d:{visibility:localStorage.getItem("kx-vis")||"private",newPhotos:[],removePhotos:[],...d}}; render(); }
+function readNoteForm(){ const d=S.sheet.d; const b=$("#nbody"); if(b) d.body=b.value; const l=$("#nlink"); if(l){const v=l.value; d.meeting_id=v.startsWith("m:")?v.slice(2):null; d.exhibitor_id=v.startsWith("x:")?v.slice(2):(v.startsWith("m:")?null:(v?d.exhibitor_id:null)); if(!v){d.meeting_id=null;d.exhibitor_id=null;}} }
+
+/* ---------- events ---------- */
+document.addEventListener("click",async e=>{
+  const el=e.target.closest("[data-a],[data-tab],[data-day],[data-meet],[data-ex],[data-hall],[data-nf],[data-vis],[data-editnote],[data-view],[data-rmnew],[data-rmold],[data-setlang]");
+  if(!el) return;
+  const a=el.dataset.a;
+  if(a==="closebg"&&e.target!==el) return;
+  if(el.dataset.tab){S.tab=el.dataset.tab;localStorage.setItem("kx-tab",S.tab);S.sheet=null;render();scrollTo(0,0);return;}
+  if(el.dataset.day){S.day=el.dataset.day;render();return;}
+  if(el.dataset.meet){S.sheet={type:"meet",id:el.dataset.meet};render();return;}
+  if(el.dataset.ex){S.sheet={type:"ex",id:el.dataset.ex};render();return;}
+  if(el.dataset.hall){S.sheet={type:"hall",id:el.dataset.hall};render();return;}
+  if(el.dataset.nf){S.nf=el.dataset.nf;render();return;}
+  if(el.dataset.setlang){setLang(el.dataset.setlang);return;}
+  if(el.dataset.vis){readNoteForm();S.sheet.d.visibility=el.dataset.vis;localStorage.setItem("kx-vis",el.dataset.vis);render();return;}
+  if(el.dataset.editnote){const n=S.notes.find(x=>x.id===el.dataset.editnote); if(n) openNote({id:n.id,body:n.body,visibility:n.visibility,meeting_id:n.meeting_id,exhibitor_id:n.exhibitor_id}); return;}
+  if(el.dataset.view){e.stopPropagation();const u=S.urls[el.dataset.view]; if(u){const v=document.createElement("div");v.className="viewer";v.innerHTML=`<img src="${u}" alt=""><button class="x">✕</button>`;v.onclick=()=>v.remove();document.body.appendChild(v);} return;}
+  if(el.dataset.rmnew){readNoteForm();S.sheet.d.newPhotos.splice(+el.dataset.rmnew,1);render();return;}
+  if(el.dataset.rmold){readNoteForm();S.sheet.d.removePhotos.push(el.dataset.rmold);render();return;}
+  switch(a){
+    case "lang": setLang(LANG==="he"?"en":"he"); break;
+    case "send": sendCode(); break;
+    case "verify": verifyCode(); break;
+    case "loginback": S.login={step:"email",email:S.login.email,err:""}; render(); break;
+    case "signout": signOut(); break;
+    case "close": case "closebg": S.sheet=null; render(); break;
+    case "newnote": {const sh=S.sheet; openNote(sh&&sh.type==="meet"?{meeting_id:sh.id}:sh&&sh.type==="ex"?{exhibitor_id:sh.id}:{}); break;}
+    case "notefor": openNote(el.dataset.m?{meeting_id:el.dataset.m}:{exhibitor_id:el.dataset.x}); break;
+    case "savenote": {readNoteForm(); const d=S.sheet.d; if(!(d.body||"").trim()&&!d.newPhotos.length){return;} S.sheet=null; await saveNote(d); toast(S.online?t("saved"):t("pending")); break;}
+    case "delnote": deleteNote(S.sheet.d.id); break;
+    case "addmember": {const em=($("#ne").value||"").trim().toLowerCase(), nm=($("#nm").value||"").trim(); if(!em) return; const r=await sb.from("members").insert({email:em,name:nm||null,lang:"he",role:"member"}); if(r.error){toast(r.error.message);return;} const m=await sb.from("members").select("*"); S.members=m.data||S.members; render(); break;}
+  }
+});
+document.addEventListener("change",async e=>{
+  if(e.target.matches("select[data-a=ev]")){S.ev=S.events.find(x=>x.id===e.target.value);localStorage.setItem("kx-ev",S.ev.id);S.day=null;S.urls={};await loadEvent();render();}
+  if(e.target.id==="nfile"){readNoteForm(); for(const f of e.target.files){S.sheet.d.newPhotos.push(await shrink(f));} render();}
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$("#q");q.focus();try{q.setSelectionRange(pos,pos);}catch(_){}}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"){if(e.target.id==="em")sendCode();if(e.target.id==="cd")verifyCode();}});
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+boot();
+</script>
+</body>
+</html>
