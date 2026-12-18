@@ -72,6 +72,8 @@ textarea{min-height:140px;resize:vertical}
 .hgrid button.mine{border-bottom:3px solid var(--orange)}
 .hgrid button small{display:block;font-weight:400;color:var(--mute);font-size:11px}
 .note-body{white-space:pre-wrap;margin-top:6px}
+.nact{display:flex;gap:8px;margin-top:10px}
+.ph button{width:28px;height:28px;font-size:14px;top:-8px;inset-inline-end:-8px}
 .empty{color:var(--mute);text-align:center;padding:24px 8px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;z-index:30;font-size:14px}
 .login{max-width:420px;margin:40px auto;padding:0 16px}
@@ -99,13 +101,13 @@ he:{app:"קליל תערוכות",email:"כתובת מייל",sendCode:"שלחו
  newNote:"+ הערה",note:"הערה",save:"שמירה",cancel:"ביטול",onlyMe:"רק אני",teamVis:"כל הצוות",about:"קשור ל-",general:"כללי",photos:"תמונות",del:"מחיקה",delQ:"למחוק את ההערה?",edit:"עריכה",
  all:"הכול",mine:"שלי",teamNotes:"של הצוות",noNotes:"אין עדיין הערות",search:"חיפוש חברה, דוכן או אולם",stands:"דוכנים",meetings:"פגישות",notesHere:"הערות כאן",addNoteHere:"+ הערה כאן",
  offline:"אין חיבור - הערות יישמרו וישלחו כשהחיבור יחזור",pending:"ממתין לשליחה",saved:"נשמר",members:"חברי הצוות",addMember:"הוספה",name:"שם",lang:"שפה",admin:"מנהל",event:"תערוכה",il:"ישראל",
- directory:"כל המציגים",known:"מציגים שאנחנו מכירים",people:"אנשים",ask:"מה לברר",noRes:"לא נמצא",loading:"טוען...",privateHint:"רק את/ה רואה",remove:"הסרה",removeQ:"להסיר מהצוות?",importPlan:"עדכון תוכנית (מנהל)",importHint:"קובץ JSON שקלוד הכין - פגישות, מציגים ותערוכות",chooseFile:"בחירת קובץ",imported:"עודכן",teamHint:"כל חברי הצוות רואים"},
+ directory:"כל המציגים",known:"מציגים שאנחנו מכירים",people:"אנשים",ask:"מה לברר",noRes:"לא נמצא",loading:"טוען...",privateHint:"רק את/ה רואה",remove:"הסרה",rmHint:"✕ על תמונה מוחק אותה",removeQ:"להסיר מהצוות?",importPlan:"עדכון תוכנית (מנהל)",importHint:"קובץ JSON שקלוד הכין - פגישות, מציגים ותערוכות",chooseFile:"בחירת קובץ",imported:"עודכן",teamHint:"כל חברי הצוות רואים"},
 en:{app:"Klil Exhibitions",email:"Email address",sendCode:"Send me a code",code:"Code from the email",enter:"Sign in",codeSent:"We sent a 6-digit code to",back:"Back",notMember:"This address is not on the team list. Ask Roy to add you.",signOut:"Sign out",
  plan:"Plan",halls:"Halls",notes:"Notes",team:"Team",today:"Today",noMeet:"No meetings this day",notBooked:"Not booked",booked:"Booked",attendees:"Attendees",where:"Where",brief:"Background",questions:"Questions",open:"Open",
  newNote:"+ Note",note:"Note",save:"Save",cancel:"Cancel",onlyMe:"Only me",teamVis:"Whole team",about:"About",general:"General",photos:"Photos",del:"Delete",delQ:"Delete this note?",edit:"Edit",
  all:"All",mine:"Mine",teamNotes:"Team",noNotes:"No notes yet",search:"Search company, stand or hall",stands:"Stands",meetings:"Meetings",notesHere:"Notes here",addNoteHere:"+ Note here",
  offline:"Offline - notes are kept and sent when you're back online",pending:"Waiting to send",saved:"Saved",members:"Team members",addMember:"Add",name:"Name",lang:"Language",admin:"Admin",event:"Fair",il:"Israel",
- directory:"All exhibitors",known:"Exhibitors we know",people:"People",ask:"To ask",noRes:"Nothing found",loading:"Loading...",privateHint:"Only you can see it",remove:"Remove",removeQ:"Remove from the team?",importPlan:"Update plan (admin)",importHint:"JSON file prepared by Claude - meetings, exhibitors, fairs",chooseFile:"Choose file",imported:"Updated",teamHint:"Everyone on the team can see it"}};
+ directory:"All exhibitors",known:"Exhibitors we know",people:"People",ask:"To ask",noRes:"Nothing found",loading:"Loading...",privateHint:"Only you can see it",remove:"Remove",rmHint:"✕ on a photo removes it",removeQ:"Remove from the team?",importPlan:"Update plan (admin)",importHint:"JSON file prepared by Claude - meetings, exhibitors, fairs",chooseFile:"Choose file",imported:"Updated",teamHint:"Everyone on the team can see it"}};
 let LANG = localStorage.getItem("kx-lang") || "he";
 const t = k => (T[LANG][k] ?? T.en[k] ?? k);
 function setLang(l){LANG=l;localStorage.setItem("kx-lang",l);document.documentElement.lang=l;document.documentElement.dir=l==="he"?"rtl":"ltr";render();}
@@ -347,11 +349,12 @@ function rowEx(x){
 function noteCard(n){
   const mine=n.author===S.user.id, ph=S.photos.filter(p=>p.note_id===n.id);
   const pend=n._pending?S.pending.find(p=>p.id===n.id):null;
-  return `<div class="card ${mine&&!n._pending?"tap":""}" ${mine&&!n._pending?`data-editnote="${esc(n.id)}"`:""}>
+  return `<div class="card">
   <div class="m"><b style="color:var(--ink)">${esc(mine?t("mine"):memberName(n.author_email))}</b> · ${esc(fmtTime(n.created_at))}${n.visibility==="team"?`<span class="badge team">${t("teamVis")}</span>`:`<span class="badge">🔒 ${t("onlyMe")}</span>`}${n._pending?`<span class="badge nb">${t("pending")}</span>`:""}</div>
   <div class="m">${esc(linkLabel(n))}</div>
   <div class="note-body">${esc(n.body)}</div>
-  ${ph.length||(pend&&pend.photos.length)?`<div class="thumbs">${ph.map(p=>`<img data-p="${esc(p.path)}" data-view="${esc(p.path)}" alt="">`).join("")}${pend?pend.photos.map(()=>`<span class="add">⏳</span>`).join(""):""}</div>`:""}</div>`;
+  ${ph.length||(pend&&pend.photos.length)?`<div class="thumbs">${ph.map(p=>`<img data-p="${esc(p.path)}" data-view="${esc(p.path)}" alt="">`).join("")}${pend?pend.photos.map(()=>`<span class="add">⏳</span>`).join(""):""}</div>`:""}
+  ${mine&&!n._pending?`<div class="nact"><button class="chip" data-editnote="${esc(n.id)}">✏️ ${t("edit")}</button><button class="chip" data-delnote="${esc(n.id)}">🗑 ${t("del")}</button></div>`:""}</div>`;
 }
 function vNotes(){
   const ns=allNotes().filter(n=>S.nf==="all"||(S.nf==="mine"?n.author===S.user.id:n.visibility==="team"&&n.author!==S.user.id));
@@ -409,7 +412,7 @@ function vSheet(){
     return `<div class="sh"><b>${t("note")}</b><button class="x" data-a="close">✕</button></div>
     <div class="lbl">${t("about")}</div><select id="nlink">${opts.join("")}</select>
     <div class="lbl">${t("note")}</div><textarea id="nbody" dir="auto" placeholder="...">${esc(d.body||"")}</textarea>
-    <div class="lbl">${t("photos")}</div><div class="thumbs">${existing.map(p=>`<span class="ph"><img data-p="${esc(p.path)}" alt=""><button data-rmold="${esc(p.path)}">✕</button></span>`).join("")}${(d.newPhotos||[]).map((b,i)=>`<span class="ph"><img src="${URL.createObjectURL(b)}" alt=""><button data-rmnew="${i}">✕</button></span>`).join("")}<label class="add">+<input type="file" accept="image/*" multiple hidden id="nfile"></label></div>
+    <div class="lbl">${t("photos")}${d.id?` <span style="text-transform:none;font-weight:400">- ${t("rmHint")}</span>`:""}</div><div class="thumbs">${existing.map(p=>`<span class="ph"><img data-p="${esc(p.path)}" alt=""><button data-rmold="${esc(p.path)}">✕</button></span>`).join("")}${(d.newPhotos||[]).map((b,i)=>`<span class="ph"><img src="${URL.createObjectURL(b)}" alt=""><button data-rmnew="${i}">✕</button></span>`).join("")}<label class="add">+<input type="file" accept="image/*" multiple hidden id="nfile"></label></div>
     <div class="lbl">${d.visibility==="team"?t("teamHint"):t("privateHint")}</div>
     <div class="seg"><button class="${d.visibility!=="team"?"on":""}" data-vis="private">🔒 ${t("onlyMe")}</button><button class="${d.visibility==="team"?"on":""}" data-vis="team">👥 ${t("teamVis")}</button></div>
     <p></p><button class="btn full" data-a="savenote">${t("save")}</button>
@@ -422,7 +425,7 @@ function readNoteForm(){ const d=S.sheet.d; const b=$("#nbody"); if(b) d.body=b.
 
 /* ---------- events ---------- */
 document.addEventListener("click",async e=>{
-  const el=e.target.closest("[data-a],[data-tab],[data-day],[data-meet],[data-ex],[data-hall],[data-nf],[data-vis],[data-editnote],[data-view],[data-rmnew],[data-rmold],[data-setlang],[data-rmmember]");
+  const el=e.target.closest("[data-a],[data-tab],[data-day],[data-meet],[data-ex],[data-hall],[data-nf],[data-vis],[data-editnote],[data-view],[data-rmnew],[data-rmold],[data-setlang],[data-rmmember],[data-delnote]");
   if(!el) return;
   const a=el.dataset.a;
   if(a==="closebg"&&e.target!==el) return;
@@ -432,6 +435,7 @@ document.addEventListener("click",async e=>{
   if(el.dataset.ex){S.sheet={type:"ex",id:el.dataset.ex};render();return;}
   if(el.dataset.hall){S.sheet={type:"hall",id:el.dataset.hall};render();return;}
   if(el.dataset.nf){S.nf=el.dataset.nf;render();return;}
+  if(el.dataset.delnote){deleteNote(el.dataset.delnote);return;}
   if(el.dataset.setlang){setLang(el.dataset.setlang);return;}
   if(el.dataset.rmmember){if(!confirm(t("removeQ")+" "+el.dataset.rmmember))return; const r=await sb.from("members").delete().eq("email",el.dataset.rmmember); if(r.error){toast(r.error.message);return;} const m=await sb.from("members").select("*"); S.members=m.data||S.members; render(); return;}
   if(el.dataset.vis){readNoteForm();S.sheet.d.visibility=el.dataset.vis;localStorage.setItem("kx-vis",el.dataset.vis);render();return;}
