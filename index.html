@@ -259,9 +259,7 @@ addEventListener("offline",()=>{S.online=false;render();});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.me){flush(); if(S.online) refreshNotes();}});
 
 
-async function exportNotes(){
-  const out=$("#expres"); if(out) out.textContent=t("loading");
-  try{
+async function buildExport(){
     const [nt,ph,mt,ex,ev]=await Promise.all([sb.from("notes").select("*").order("created_at"),sb.from("photos").select("*").order("created_at"),sb.from("meetings").select("id,event_id,data"),sb.from("exhibitors").select("id,event_id,data"),sb.from("events").select("id,data")]);
     for(const r of [nt,ph,mt,ex,ev]) if(r.error) throw r.error;
     const paths=(ph.data||[]).map(p=>p.path); const urls={};
@@ -273,7 +271,13 @@ async function exportNotes(){
         meeting:m?{id:n.meeting_id,title:m.title,date:m.date,start:m.start,stand:m.stand,attendees:m.attendees}:null,
         exhibitor:x?{id:n.exhibitor_id,name:x.name,stand:x.stand,country:x.country}:(n.exhibitor_id?{id:n.exhibitor_id,name:dirName(n.exhibitor_id)}:null),
         body:n.body,photos:(ph.data||[]).filter(p=>p.note_id===n.id).map(p=>({path:p.path,url:urls[p.path]||null,caption:p.caption||""}))};});
-    const data={app:"Klil Exhibitions",exported_at:new Date().toISOString(),exported_by:S.user.email,photo_links_valid_days:7,count:notes.length,notes};
+    return {app:"Klil Exhibitions",exported_at:new Date().toISOString(),exported_by:S.user.email,photo_links_valid_days:7,count:notes.length,notes};
+}
+async function exportNotes(){
+  const out=$("#expres"); if(out) out.textContent=t("loading");
+  try{
+    const data=await buildExport();
+    const notes=data.notes;
     const name="klil-notes-"+new Date().toISOString().slice(0,16).replace(/[T:]/g,"-")+".json";
     const blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
     if(window.showSaveFilePicker){
@@ -505,6 +509,7 @@ document.addEventListener("change",async e=>{
 document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$("#q");q.focus();try{q.setSelectionRange(pos,pos);}catch(_){}}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"){if(e.target.id==="em")sendCode();if(e.target.id==="cd")verifyCode();}});
 if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+window.kxBuildExport=async()=>{const d=await buildExport();const txt=JSON.stringify(d,null,1);const h=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt)))).map(b=>b.toString(16).padStart(2,"0")).join("");window.__kxExp=txt;return {count:d.count,bytes:new TextEncoder().encode(txt).length,chars:txt.length,sha256:h};};
 boot();
 </script>
 </body>
