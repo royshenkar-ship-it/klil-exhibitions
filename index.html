@@ -349,7 +349,7 @@ function rowEx(x){
 function noteCard(n){
   const mine=n.author===S.user.id, ph=S.photos.filter(p=>p.note_id===n.id);
   const pend=n._pending?S.pending.find(p=>p.id===n.id):null;
-  return `<div class="card">
+  return `<div class="card ${mine&&!n._pending?"tap":""}" ${mine&&!n._pending?`data-editnote="${esc(n.id)}"`:""}>
   <div class="m"><b style="color:var(--ink)">${esc(mine?t("mine"):memberName(n.author_email))}</b> · ${esc(fmtTime(n.created_at))}${n.visibility==="team"?`<span class="badge team">${t("teamVis")}</span>`:`<span class="badge">🔒 ${t("onlyMe")}</span>`}${n._pending?`<span class="badge nb">${t("pending")}</span>`:""}</div>
   <div class="m">${esc(linkLabel(n))}</div>
   <div class="note-body">${esc(n.body)}</div>
