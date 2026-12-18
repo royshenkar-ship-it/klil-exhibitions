@@ -201,11 +201,13 @@ async function refreshNotes(){
   if(!nt.error) S.notes=nt.data||[]; if(!ph.error) S.photos=ph.data||[];
   S.pending=await OB.all(); render();
 }
+function applyUrls(){document.querySelectorAll("img[data-p]").forEach(i=>{const u=S.urls[i.dataset.p]; if(u&&i.getAttribute("src")!==u) i.src=u;});}
 async function signedUrls(paths){
+  applyUrls();
   const need=paths.filter(p=>!S.urls[p]); if(!need.length||!S.online) return;
   const {data}=await sb.storage.from("photos").createSignedUrls(need,3600*12);
   (data||[]).forEach(d=>{if(d.signedUrl) S.urls[d.path]=d.signedUrl;});
-  document.querySelectorAll("img[data-p]").forEach(i=>{const u=S.urls[i.dataset.p]; if(u&&i.src!==u) i.src=u;});
+  applyUrls();
 }
 
 /* ---------- saving notes (online or queued) ---------- */
