@@ -89,7 +89,7 @@ async function runExport() {
     for (let i = 0; i < ph.length; i++) {
       const p = ph[i];
       const label = safe(m?.title || x?.name || "note");
-      const dpath = `${folder}/photos/${String(n.created_at).slice(0, 10)}_${label}_${n.id.slice(0, 8)}_${i + 1}.jpg`;
+      const dpath = `${folder}/photos/${new Date(n.created_at).toLocaleDateString("en-CA", { timeZone: E[n.event_id]?.tz || "Europe/Berlin" })}_${label}_${n.id.slice(0, 8)}_${i + 1}.jpg`;
       files.push(dpath);
       if (doneSet.has(p.path)) continue;
       const dl = await sb.storage.from("photos").download(p.path);
@@ -102,15 +102,18 @@ async function runExport() {
       id: n.id, created_at: n.created_at, updated_at: n.updated_at, author: who(n.author_email), author_email: n.author_email, visibility: n.visibility,
       meeting: m ? { id: n.meeting_id, title: m.title, date: m.date, start: m.start, stand: m.stand, attendees: m.attendees } : null,
       exhibitor: x ? { id: n.exhibitor_id, name: x.name, stand: x.stand, country: x.country } : (n.exhibitor_id ? { id: n.exhibitor_id } : null),
-      body: n.body, photos: files,
+      body: n.body, photos: files, _tz: E[n.event_id]?.tz || "Europe/Berlin",
     });
   }
   const stamp = new Date().toISOString();
   for (const [folder, list] of Object.entries(byEvent)) {
-    await dbxUpload(tok, `${folder}/notes.json`, JSON.stringify({ app: "Klil Exhibitions", exported_at: stamp, count: list.length, notes: list }, null, 1));
-    const md = [`# ${folder.slice(1)} - notes`, `Exported ${stamp} - ${list.length} notes (team + Roy's own)`, ""];
+    await dbxUpload(tok, `${folder}/notes.json`, JSON.stringify({ app: "Klil Exhibitions", exported_at: stamp, timezone: (list[0] && list[0]._tz) || "Europe/Berlin", count: list.length, notes: list.map(({ _tz, ...r }) => r) }, null, 1));
+    const tz = (list[0] && list[0]._tz) || "Europe/Berlin";
+    const local = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: tz, weekday: "short", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    const tzName = tz === "Europe/Berlin" ? "Munich time" : tz;
+    const md = [`# ${folder.slice(1)} - notes`, `Exported ${local(stamp)} (${tzName}) - ${list.length} notes (team + Roy's own)`, ""];
     for (const n of list) {
-      md.push(`## ${n.created_at.slice(0, 16).replace("T", " ")} UTC - ${n.meeting?.title || n.exhibitor?.name || "General"}${n.meeting?.stand ? " (" + n.meeting.stand + ")" : ""}`);
+      md.push(`## ${local(n.created_at)} - ${n.meeting?.title || n.exhibitor?.name || "General"}${n.meeting?.stand ? " (" + n.meeting.stand + ")" : ""}`);
       md.push(`${n.author} - ${n.visibility === "team" ? "team" : "private"}`, "", n.body || "", "");
       for (const f of n.photos) md.push(`- photo: ${f}`);
       md.push("");
