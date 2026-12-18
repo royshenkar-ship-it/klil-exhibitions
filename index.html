@@ -101,13 +101,13 @@ he:{app:"קליל תערוכות",email:"כתובת מייל",sendCode:"שלחו
  newNote:"+ הערה",note:"הערה",save:"שמירה",cancel:"ביטול",onlyMe:"רק אני",teamVis:"כל הצוות",about:"קשור ל-",general:"כללי",photos:"תמונות",del:"מחיקה",delQ:"למחוק את ההערה?",edit:"עריכה",
  all:"הכול",mine:"שלי",teamNotes:"של הצוות",noNotes:"אין עדיין הערות",search:"חיפוש חברה, דוכן או אולם",stands:"דוכנים",meetings:"פגישות",notesHere:"הערות כאן",addNoteHere:"+ הערה כאן",
  offline:"אין חיבור - הערות יישמרו וישלחו כשהחיבור יחזור",pending:"ממתין לשליחה",saved:"נשמר",members:"חברי הצוות",addMember:"הוספה",name:"שם",lang:"שפה",admin:"מנהל",event:"תערוכה",il:"ישראל",
- directory:"כל המציגים",known:"מציגים שאנחנו מכירים",people:"אנשים",ask:"מה לברר",noRes:"לא נמצא",loading:"טוען...",privateHint:"רק את/ה רואה",remove:"הסרה",rmHint:"✕ על תמונה מוחק אותה",removeQ:"להסיר מהצוות?",importPlan:"עדכון תוכנית (מנהל)",importHint:"קובץ JSON שקלוד הכין - פגישות, מציגים ותערוכות",chooseFile:"בחירת קובץ",imported:"עודכן",teamHint:"כל חברי הצוות רואים"},
+ directory:"כל המציגים",known:"מציגים שאנחנו מכירים",people:"אנשים",ask:"מה לברר",noRes:"לא נמצא",loading:"טוען...",privateHint:"רק את/ה רואה",remove:"הסרה",exportNotes:"ייצוא הערות",exportHint:"כל ההערות שאת/ה רואה (שלך + של הצוות), עם קישורי תמונות, לקובץ - לסיכום עם קלוד",exported:"נשמר",rmHint:"✕ על תמונה מוחק אותה",removeQ:"להסיר מהצוות?",importPlan:"עדכון תוכנית (מנהל)",importHint:"קובץ JSON שקלוד הכין - פגישות, מציגים ותערוכות",chooseFile:"בחירת קובץ",imported:"עודכן",teamHint:"כל חברי הצוות רואים"},
 en:{app:"Klil Exhibitions",email:"Email address",sendCode:"Send me a code",code:"Code from the email",enter:"Sign in",codeSent:"We sent a 6-digit code to",back:"Back",notMember:"This address is not on the team list. Ask Roy to add you.",signOut:"Sign out",
  plan:"Plan",halls:"Halls",notes:"Notes",team:"Team",today:"Today",noMeet:"No meetings this day",notBooked:"Not booked",booked:"Booked",attendees:"Attendees",where:"Where",brief:"Background",questions:"Questions",open:"Open",
  newNote:"+ Note",note:"Note",save:"Save",cancel:"Cancel",onlyMe:"Only me",teamVis:"Whole team",about:"About",general:"General",photos:"Photos",del:"Delete",delQ:"Delete this note?",edit:"Edit",
  all:"All",mine:"Mine",teamNotes:"Team",noNotes:"No notes yet",search:"Search company, stand or hall",stands:"Stands",meetings:"Meetings",notesHere:"Notes here",addNoteHere:"+ Note here",
  offline:"Offline - notes are kept and sent when you're back online",pending:"Waiting to send",saved:"Saved",members:"Team members",addMember:"Add",name:"Name",lang:"Language",admin:"Admin",event:"Fair",il:"Israel",
- directory:"All exhibitors",known:"Exhibitors we know",people:"People",ask:"To ask",noRes:"Nothing found",loading:"Loading...",privateHint:"Only you can see it",remove:"Remove",rmHint:"✕ on a photo removes it",removeQ:"Remove from the team?",importPlan:"Update plan (admin)",importHint:"JSON file prepared by Claude - meetings, exhibitors, fairs",chooseFile:"Choose file",imported:"Updated",teamHint:"Everyone on the team can see it"}};
+ directory:"All exhibitors",known:"Exhibitors we know",people:"People",ask:"To ask",noRes:"Nothing found",loading:"Loading...",privateHint:"Only you can see it",remove:"Remove",exportNotes:"Export notes",exportHint:"All notes you can see (yours + team), with photo links, to a file - for summaries with Claude",exported:"Saved",rmHint:"✕ on a photo removes it",removeQ:"Remove from the team?",importPlan:"Update plan (admin)",importHint:"JSON file prepared by Claude - meetings, exhibitors, fairs",chooseFile:"Choose file",imported:"Updated",teamHint:"Everyone on the team can see it"}};
 let LANG = localStorage.getItem("kx-lang") || "he";
 const t = k => (T[LANG][k] ?? T.en[k] ?? k);
 function setLang(l){LANG=l;localStorage.setItem("kx-lang",l);document.documentElement.lang=l;document.documentElement.dir=l==="he"?"rtl":"ltr";render();}
@@ -258,6 +258,34 @@ addEventListener("online",()=>{S.online=true;render();flush();});
 addEventListener("offline",()=>{S.online=false;render();});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.me){flush(); if(S.online) refreshNotes();}});
 
+
+async function exportNotes(){
+  const out=$("#expres"); if(out) out.textContent=t("loading");
+  try{
+    const [nt,ph,mt,ex,ev]=await Promise.all([sb.from("notes").select("*").order("created_at"),sb.from("photos").select("*").order("created_at"),sb.from("meetings").select("id,event_id,data"),sb.from("exhibitors").select("id,event_id,data"),sb.from("events").select("id,data")]);
+    for(const r of [nt,ph,mt,ex,ev]) if(r.error) throw r.error;
+    const paths=(ph.data||[]).map(p=>p.path); const urls={};
+    for(let i=0;i<paths.length;i+=100){const r=await sb.storage.from("photos").createSignedUrls(paths.slice(i,i+100),3600*24*7); (r.data||[]).forEach(d=>{if(d.signedUrl) urls[d.path]=d.signedUrl;});}
+    const M=Object.fromEntries((mt.data||[]).map(r=>[r.id,r.data])), X=Object.fromEntries((ex.data||[]).map(r=>[r.id,r.data])), E=Object.fromEntries((ev.data||[]).map(r=>[r.id,r.data]));
+    const dirName=id=>{const x=(S.dir||[]).find(d=>d.id===id); return x?x.name+" "+(x.stand||""):id;};
+    const notes=(nt.data||[]).map(n=>{const m=n.meeting_id&&M[n.meeting_id], x=n.exhibitor_id&&X[n.exhibitor_id];
+      return {id:n.id,event:n.event_id,event_name:(E[n.event_id]||{}).name||n.event_id,created_at:n.created_at,updated_at:n.updated_at,author:memberName(n.author_email),author_email:n.author_email,visibility:n.visibility,
+        meeting:m?{id:n.meeting_id,title:m.title,date:m.date,start:m.start,stand:m.stand,attendees:m.attendees}:null,
+        exhibitor:x?{id:n.exhibitor_id,name:x.name,stand:x.stand,country:x.country}:(n.exhibitor_id?{id:n.exhibitor_id,name:dirName(n.exhibitor_id)}:null),
+        body:n.body,photos:(ph.data||[]).filter(p=>p.note_id===n.id).map(p=>({path:p.path,url:urls[p.path]||null,caption:p.caption||""}))};});
+    const data={app:"Klil Exhibitions",exported_at:new Date().toISOString(),exported_by:S.user.email,photo_links_valid_days:7,count:notes.length,notes};
+    const name="klil-notes-"+new Date().toISOString().slice(0,16).replace(/[T:]/g,"-")+".json";
+    const blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
+    if(window.showSaveFilePicker){
+      try{const h=await showSaveFilePicker({suggestedName:name,types:[{description:"JSON",accept:{"application/json":[".json"]}}]}); const w=await h.createWritable(); await w.write(blob); await w.close(); if(out) out.textContent=t("exported")+": "+h.name+" ("+notes.length+")"; return;}
+      catch(e){ if(e&&e.name==="AbortError"){ if(out) out.textContent=""; return; } }
+    }
+    if(navigator.canShare&&window.File){const f=new File([blob],name,{type:"application/json"}); if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name}); if(out) out.textContent=t("exported")+" ("+notes.length+")"; return;}catch(e){}}}
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    if(out) out.textContent=t("exported")+": "+name+" ("+notes.length+")";
+  }catch(err){ if(out) out.textContent=String(err.message||err); }
+}
+
 /* ---------- helpers ---------- */
 function ilTime(date,hhmm){
   if(!date||!hhmm||!S.ev||!S.ev.tz) return "";
@@ -368,7 +396,7 @@ function vTeam(){
   return `${S.events.length>1?`<div class="lbl">${t("event")}</div><select data-a="ev">${S.events.map(e=>`<option value="${esc(e.id)}" ${S.ev&&e.id===S.ev.id?"selected":""}>${esc(e.name)}</option>`).join("")}</select>`:""}
   <div class="lbl">${t("members")} (${S.members.length})</div>
   ${S.members.map(m=>`<div class="card"><div class="row"><div style="flex:1"><b>${esc(m.name||m.email)}</b>${m.role==="admin"?`<span class="badge">${t("admin")}</span>`:""}<div class="m" dir="ltr" style="text-align:start">${esc(m.email)}</div></div>${admin&&m.role!=="admin"?`<button class="chip" data-rmmember="${esc(m.email)}">${t("remove")}</button>`:""}</div></div>`).join("")}
-  ${admin?`<div class="lbl">${t("addMember")}</div><input id="nm" type="text" placeholder="${t("name")}"><p></p><input id="ne" type="email" placeholder="name@klil.co.il" dir="ltr"><p></p><button class="btn" data-a="addmember">${t("addMember")}</button><div class="lbl">${t("importPlan")}</div><p class="m">${t("importHint")}</p><label class="btn ghost">${t("chooseFile")}<input type="file" accept=".json,application/json" hidden id="impfile"></label><div id="impres" class="m"></div>`:""}
+  ${admin?`<div class="lbl">${t("addMember")}</div><input id="nm" type="text" placeholder="${t("name")}"><p></p><input id="ne" type="email" placeholder="name@klil.co.il" dir="ltr"><p></p><button class="btn" data-a="addmember">${t("addMember")}</button><div class="lbl">${t("exportNotes")}</div><p class="m">${t("exportHint")}</p><button class="btn ghost" data-a="exportnotes">⬇ ${t("exportNotes")}</button><div id="expres" class="m"></div><div class="lbl">${t("importPlan")}</div><p class="m">${t("importHint")}</p><label class="btn ghost">${t("chooseFile")}<input type="file" accept=".json,application/json" hidden id="impfile"></label><div id="impres" class="m"></div>`:""}
   <p></p><div class="lbl">${t("lang")}</div><div class="seg"><button class="${LANG==="he"?"on":""}" data-setlang="he">עברית</button><button class="${LANG==="en"?"on":""}" data-setlang="en">English</button></div>
   <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button>`;
 }
@@ -456,6 +484,7 @@ document.addEventListener("click",async e=>{
     case "notefor": openNote(el.dataset.m?{meeting_id:el.dataset.m}:{exhibitor_id:el.dataset.x}); break;
     case "savenote": {readNoteForm(); const d=S.sheet.d; if(!(d.body||"").trim()&&!d.newPhotos.length){return;} S.sheet=null; await saveNote(d); toast(S.online?t("saved"):t("pending")); break;}
     case "delnote": deleteNote(S.sheet.d.id); break;
+    case "exportnotes": exportNotes(); break;
     case "addmember": {const em=($("#ne").value||"").trim().toLowerCase(), nm=($("#nm").value||"").trim(); if(!em) return; const r=await sb.from("members").insert({email:em,name:nm||null,lang:"he",role:"member"}); if(r.error){toast(r.error.message);return;} const m=await sb.from("members").select("*"); S.members=m.data||S.members; render(); break;}
   }
 });
