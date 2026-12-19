@@ -91,7 +91,7 @@ textarea{min-height:140px;resize:vertical}
 .hmap .pulse{fill:none;stroke:var(--c-meet);stroke-width:6;animation:pl 1.4s ease-out infinite}
 @keyframes pl{0%{opacity:1}100%{opacity:0}}
 .hmap .sl{font-weight:700;fill:#0D1C2C;text-anchor:middle;pointer-events:none}
-.hmap .sn{font-size:16px;fill:var(--mute);text-anchor:middle;pointer-events:none}
+.hmap .sn{font-size:16px;fill:var(--mute);text-anchor:middle;pointer-events:none}.hmap .sname{fill:var(--ink);opacity:.8;text-anchor:middle;pointer-events:none}
 .hmap .star{font-size:24px;fill:#fff;pointer-events:none}.hmap .starbg{fill:var(--c-meet);stroke:#fff;stroke-width:3;pointer-events:none}
 .hmap .nbt{font-size:28px;font-weight:700;fill:var(--mute);cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin:6px 0 0}
@@ -102,7 +102,7 @@ textarea{min-height:140px;resize:vertical}
 .sc.s-meet{background:var(--c-meet)}.sc.s-done{background:var(--c-done);color:#fff}.sc.s-want{background:var(--c-want)}.sc.s-rec{background:var(--c-rec);color:#fff}
 .badge.meetb{background:var(--c-meet);color:#1A1208;font-weight:700}
 .badge.recb{background:var(--c-rec);color:#fff}
-.hmap .lgst{fill:#fff;stroke-width:12}
+.hmap .lgst{fill:#fff;stroke-width:3}.hmap .lgst[class*="s-"]{stroke-width:12}
 .hmap .lgst.s-meet{stroke:var(--c-meet)}.hmap .lgst.s-rec{stroke:var(--c-rec)}.hmap .lgst.s-want{stroke:var(--c-want)}.hmap .lgst.s-done{stroke:var(--c-done)}.hmap .lgst.s-known{stroke:var(--c-known)}
 .hmap .lgst.hl{stroke:var(--ink)}
 .exlogo{display:block;max-height:56px;max-width:180px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;margin:2px 0 6px}
@@ -692,7 +692,8 @@ async function loadHalls(){
   if(HALLS[id]&&(S.tab==="halls"||(S.sheet&&S.sheet.type==="hall"))) render();
 }
 const hallData=()=>S.ev&&HALLS[S.ev.id];
-function logoOf(x){ const d=hallData(); if(!d||!d.logos) return ""; for(const c of codesOf(x)){ const f=d.logos[c]; if(f) return d.logoBase+f+(f.includes(".")?"":".jpg"); } return ""; }
+const logoUrl=code=>{ const d=hallData(); return d&&d.logos&&d.logos[code]?d.logoBase+encodeURIComponent(code)+".webp":""; };
+function logoOf(x){ for(const c of codesOf(x)){ const u=logoUrl(c); if(u) return u; } return ""; }
 const logoImg=(x,cls)=>{ const u=logoOf(x); return u?`<img class="${cls}" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""; };
 const codesOf=x=>String((x&&(x.stand||x.where))||"").toUpperCase().split(/[\/,;\s]+/).map(s=>s.trim()).filter(s=>/^[A-Z]\d\.\w+$/.test(s));
 let _av=null,_avKey=null;
@@ -748,11 +749,11 @@ function hallSvg(h,hl){
   const lab=x=>{ const n=String(x.name||"").split(/\s[-–|]\s|\s\/\s/)[0].replace(/\(.*?\)/g,"").replace(/\b(S\.?p\.?A\.?|GmbH|S\.?A\.?|N\.?V\.?|Ltd\.?|AG|KG|Co\.|SL|S\.L\.|d\.o\.o\.|International|Group|Industrie)\b/gi,"").trim(); return n.replace(/[\s.,;:-]+$/,"").split(/\s+/).slice(0,2).join(" ").replace(/[\s.,;:-]+$/,"").slice(0,16); };
   let body="";
   hd.s.forEach(([c,x,y,w,hh])=>{ const code=h+"."+c; const v=st.get(code); const s=v&&v.st||""; const hit=hl&&hl.includes(code);
-    const lg=(s||hit)&&d.logos&&d.logos[code]?d.logoBase+d.logos[code]+(d.logos[code].includes(".")?"":".jpg"):"";
+    const lg=logoUrl(code);
     body+=`<g data-stand="${code}"><rect x="${x+M}" y="${y+M}" width="${w}" height="${hh}" class="st ${s?"s-"+s:""}${lg?" lgst":""}${hit?" hl":""}"/>`;
-    if(lg){ const pd=Math.min(14,w*0.12,hh*0.12); const t0=v&&v.items.length?lab(v.items[0]):c; const f0=Math.max(11,Math.min(26,(w-8)/(t0.length*0.56),hh*0.4)); body+=`<text x="${x+M+w/2}" y="${y+M+hh/2+f0*0.35}" font-size="${f0.toFixed(0)}" class="sl">${esc(t0)}</text><image href="${esc(lg)}" x="${x+M+pd}" y="${y+M+pd}" width="${w-2*pd}" height="${hh-2*pd}" preserveAspectRatio="xMidYMid meet" onload="var t=this.previousElementSibling;if(t&&t.tagName==='text')t.remove()" onerror="this.remove()"/>`; }
+    if(lg){ const pd=Math.min(14,w*0.12,hh*0.12); const t0=v&&v.items.length?lab(v.items[0]):(d.names&&d.names[code])||c; const f0=Math.max(11,Math.min(26,(w-8)/(t0.length*0.56),hh*0.4)); body+=`<text x="${x+M+w/2}" y="${y+M+hh/2+f0*0.35}" font-size="${f0.toFixed(0)}" class="sl">${esc(t0)}</text><image href="${esc(lg)}" x="${x+M+pd}" y="${y+M+pd}" width="${w-2*pd}" height="${hh-2*pd}" preserveAspectRatio="xMidYMid meet" onload="var t=this.previousElementSibling;if(t&&t.tagName==='text')t.remove()" onerror="this.remove()"/>`; }
     else if(s&&v.items.length){ const t1=lab(v.items[0]); const fs=Math.max(11,Math.min(30,(w-8)/(t1.length*0.56),hh*0.42)); if(fs>=13) body+=`<text x="${x+M+w/2}" y="${y+M+hh/2+fs*0.35}" font-size="${fs.toFixed(0)}" class="sl">${esc(t1)}</text>`; }
-    else if(w>60&&hh>40) body+=`<text x="${x+M+w/2}" y="${y+M+hh/2+5}" class="sn">${esc(c)}</text>`;
+    else { const nm=d.names&&d.names[code]; const tx=nm||c; const fs=Math.max(10,Math.min(22,(w-6)/(tx.length*0.56),hh*0.4)); if(fs>=12&&w>34) body+=`<text x="${x+M+w/2}" y="${y+M+hh/2+fs*0.35}" font-size="${fs.toFixed(0)}" class="${nm?"sname":"sn"}">${esc(tx)}</text>`; }
     if(s==="meet") body+=`<circle cx="${x+M+w-2}" cy="${y+M+2}" r="17" class="starbg"/><text x="${x+M+w-2}" y="${y+M+11}" class="star" text-anchor="middle">★</text>`;
     if(hit) body+=`<circle cx="${x+M+w/2}" cy="${y+M+hh/2}" r="${Math.max(w,hh)/2+14}" class="pulse"/>`;
     body+=`</g>`; });
@@ -844,7 +845,7 @@ function vTeam(){
   <div class="lbl">${t("sumTitle")}</div><p class="m">${t("sumHint")}</p><div class="seg"><button class="${S.sumOn===true?"on":""}" data-a="sumrel" data-v="1">${I("users")} ${t("sumOn")}</button><button class="${S.sumOn===false?"on":""}" data-a="sumrel" data-v="0">${I("lock")} ${t("sumOff")}</button></div><div class="m" id="sumres">${S.sumOn===undefined?t("loading"):S.sumOn?t("sumIsOn"):t("sumIsOff")}</div>
   <div class="lbl">${t("exportNotes")}</div><p class="m">${t("exportHint")}</p><button class="btn ghost" data-a="exportnotes">${I("down")} ${t("exportNotes")}</button><div id="expres" class="m"></div><div class="lbl">${t("importPlan")}</div><p class="m">${t("importHint")}</p><label class="btn ghost">${t("chooseFile")}<input type="file" accept=".json,application/json" hidden id="impfile"></label><div id="impres" class="m"></div>`:""}
   <p></p><div class="lbl">${t("lang")}</div><div class="seg"><button class="${LANG==="he"?"on":""}" data-setlang="he">עברית</button><button class="${LANG==="en"?"on":""}" data-setlang="en">English</button></div>
-  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button><p class="m" style="margin-top:18px">v27</p>`;
+  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button><p class="m" style="margin-top:18px">v28</p>`;
 }
 function vSheet(){
   if(S.sheet&&S.sheet.type==="calsub"){ const sh=S.sheet; const https="https:"+(sh.url||""), webcal="webcal:"+(sh.url||"");
