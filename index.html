@@ -750,7 +750,7 @@ function hallSvg(h,hl){
   hd.s.forEach(([c,x,y,w,hh])=>{ const code=h+"."+c; const v=st.get(code); const s=v&&v.st||""; const hit=hl&&hl.includes(code);
     const lg=(s||hit)&&d.logos&&d.logos[code]?d.logoBase+d.logos[code]+(d.logos[code].includes(".")?"":".jpg"):"";
     body+=`<g data-stand="${code}"><rect x="${x+M}" y="${y+M}" width="${w}" height="${hh}" class="st ${s?"s-"+s:""}${lg?" lgst":""}${hit?" hl":""}"/>`;
-    if(lg){ const pd=Math.min(14,w*0.12,hh*0.12); const t0=v&&v.items.length?lab(v.items[0]):c; const f0=Math.max(11,Math.min(26,(w-8)/(t0.length*0.56),hh*0.4)); body+=`<text x="${x+M+w/2}" y="${y+M+hh/2+f0*0.35}" font-size="${f0.toFixed(0)}" class="sl">${esc(t0)}</text><image href="${esc(lg)}" x="${x+M+pd}" y="${y+M+pd}" width="${w-2*pd}" height="${hh-2*pd}" preserveAspectRatio="xMidYMid meet" onerror="this.remove()"/>`; }
+    if(lg){ const pd=Math.min(14,w*0.12,hh*0.12); const t0=v&&v.items.length?lab(v.items[0]):c; const f0=Math.max(11,Math.min(26,(w-8)/(t0.length*0.56),hh*0.4)); body+=`<text x="${x+M+w/2}" y="${y+M+hh/2+f0*0.35}" font-size="${f0.toFixed(0)}" class="sl">${esc(t0)}</text><image href="${esc(lg)}" x="${x+M+pd}" y="${y+M+pd}" width="${w-2*pd}" height="${hh-2*pd}" preserveAspectRatio="xMidYMid meet" onload="var t=this.previousElementSibling;if(t&&t.tagName==='text')t.remove()" onerror="this.remove()"/>`; }
     else if(s&&v.items.length){ const t1=lab(v.items[0]); const fs=Math.max(11,Math.min(30,(w-8)/(t1.length*0.56),hh*0.42)); if(fs>=13) body+=`<text x="${x+M+w/2}" y="${y+M+hh/2+fs*0.35}" font-size="${fs.toFixed(0)}" class="sl">${esc(t1)}</text>`; }
     else if(w>60&&hh>40) body+=`<text x="${x+M+w/2}" y="${y+M+hh/2+5}" class="sn">${esc(c)}</text>`;
     if(s==="meet") body+=`<circle cx="${x+M+w-2}" cy="${y+M+2}" r="17" class="starbg"/><text x="${x+M+w-2}" y="${y+M+11}" class="star" text-anchor="middle">★</text>`;
@@ -844,7 +844,7 @@ function vTeam(){
   <div class="lbl">${t("sumTitle")}</div><p class="m">${t("sumHint")}</p><div class="seg"><button class="${S.sumOn===true?"on":""}" data-a="sumrel" data-v="1">${I("users")} ${t("sumOn")}</button><button class="${S.sumOn===false?"on":""}" data-a="sumrel" data-v="0">${I("lock")} ${t("sumOff")}</button></div><div class="m" id="sumres">${S.sumOn===undefined?t("loading"):S.sumOn?t("sumIsOn"):t("sumIsOff")}</div>
   <div class="lbl">${t("exportNotes")}</div><p class="m">${t("exportHint")}</p><button class="btn ghost" data-a="exportnotes">${I("down")} ${t("exportNotes")}</button><div id="expres" class="m"></div><div class="lbl">${t("importPlan")}</div><p class="m">${t("importHint")}</p><label class="btn ghost">${t("chooseFile")}<input type="file" accept=".json,application/json" hidden id="impfile"></label><div id="impres" class="m"></div>`:""}
   <p></p><div class="lbl">${t("lang")}</div><div class="seg"><button class="${LANG==="he"?"on":""}" data-setlang="he">עברית</button><button class="${LANG==="en"?"on":""}" data-setlang="en">English</button></div>
-  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button><p class="m" style="margin-top:18px">v26</p>`;
+  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button><p class="m" style="margin-top:18px">v27</p>`;
 }
 function vSheet(){
   if(S.sheet&&S.sheet.type==="calsub"){ const sh=S.sheet; const https="https:"+(sh.url||""), webcal="webcal:"+(sh.url||"");
