@@ -67,6 +67,47 @@ textarea{min-height:140px;resize:vertical}
 .seg button{flex:1;border:0;background:var(--card);padding:10px;cursor:pointer}
 .seg button.on{background:var(--navy);color:var(--card);font-weight:600}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+:root{--c-meet:#F58344;--c-rec:#3E7BD6;--c-want:#F5C044;--c-done:#2FA36B;--c-known:#9DB4C6;--c-stand:#E9EEF2}
+@media (prefers-color-scheme:dark){:root{--c-known:#4F6A80;--c-stand:#1B2B3A;--c-rec:#5B93EA}}
+.grounds{width:100%;height:auto;display:block;margin:4px 0}
+.grounds .gh{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.grounds .gh.known{fill:var(--soft);stroke:var(--c-known)}
+.grounds .gh.meet{stroke:var(--c-meet);stroke-width:3}
+.grounds .gh.last{stroke-dasharray:4 3;stroke:var(--ink);stroke-width:2}
+.grounds .atr{fill:none;stroke:var(--line);stroke-dasharray:3 3}
+.grounds .ent{font-size:11px;fill:var(--mute)}
+.grounds .gt{font-size:15px;font-weight:700;fill:var(--ink);text-anchor:middle}
+.grounds .gn{font-size:11px;fill:var(--mute);text-anchor:middle}
+.grounds .gp{font-size:11px;font-weight:700;text-anchor:middle}
+.grounds .ghall{cursor:pointer}
+.p-meet{fill:var(--c-meet)}.p-rec{fill:var(--c-rec)}.p-done{fill:var(--c-done)}
+.hmap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);max-height:70vh}
+.hmap svg{display:block;width:calc(100% * var(--z));height:auto}
+.hmap .hbg{fill:var(--bg);stroke:var(--line);stroke-width:3}
+.hmap .st{fill:var(--c-stand);stroke:var(--line);stroke-width:2}
+.hmap g[data-stand]{cursor:pointer}
+.hmap .s-known{fill:var(--c-known)}.hmap .s-meet{fill:var(--c-meet)}.hmap .s-rec{fill:var(--c-rec)}.hmap .s-want{fill:var(--c-want)}.hmap .s-done{fill:var(--c-done)}
+.hmap .st.hl{stroke:var(--ink);stroke-width:8}.hmap .st.hl:not([class*="s-"]){fill:#fff}
+.hmap .pulse{fill:none;stroke:var(--c-meet);stroke-width:6;animation:pl 1.4s ease-out infinite}
+@keyframes pl{0%{opacity:1}100%{opacity:0}}
+.hmap .sl{font-weight:700;fill:#0D1C2C;text-anchor:middle;pointer-events:none}
+.hmap .sn{font-size:16px;fill:var(--mute);text-anchor:middle;pointer-events:none}
+.hmap .star{font-size:24px;fill:#fff;pointer-events:none}.hmap .starbg{fill:var(--c-meet);stroke:#fff;stroke-width:3;pointer-events:none}
+.hmap .nbt{font-size:28px;font-weight:700;fill:var(--mute);cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin:6px 0 0}
+.legend .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-inline-end:4px}
+.lg.s-meet{background:var(--c-meet)}.lg.s-rec{background:var(--c-rec)}.lg.s-want{background:var(--c-want)}.lg.s-done{background:var(--c-done)}.lg.s-known{background:var(--c-known)}
+.stchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.sc{font-size:13px;font-weight:600;border-radius:8px;padding:4px 9px;color:#0D1C2C}
+.sc.s-meet{background:var(--c-meet)}.sc.s-done{background:var(--c-done);color:#fff}.sc.s-want{background:var(--c-want)}.sc.s-rec{background:var(--c-rec);color:#fff}
+.badge.meetb{background:var(--c-meet);color:#1A1208;font-weight:700}
+.badge.recb{background:var(--c-rec);color:#fff}
+.hmap .lgst{fill:#fff;stroke-width:12}
+.hmap .lgst.s-meet{stroke:var(--c-meet)}.hmap .lgst.s-rec{stroke:var(--c-rec)}.hmap .lgst.s-want{stroke:var(--c-want)}.hmap .lgst.s-done{stroke:var(--c-done)}.hmap .lgst.s-known{stroke:var(--c-known)}
+.hmap .lgst.hl{stroke:var(--ink)}
+.exlogo{display:block;max-height:56px;max-width:180px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;margin:2px 0 6px}
+.rowlogo{width:56px;height:36px;object-fit:contain;background:#fff;border-radius:6px;padding:2px;flex:0 0 auto}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 6px;font-size:14px;text-align:start}
 .flist{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .fchip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:10px;max-width:100%}
 .fchip .fopen{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;font-size:14px;max-width:240px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -129,13 +170,13 @@ const sb = (window.__mockSB || supabase.createClient(SB_URL, SB_KEY, {auth:{pers
 const T = {
 he:{app:"קליל תערוכות",email:"כתובת מייל",sendCode:"שלחו לי קוד",code:"הקוד מהמייל",enter:"כניסה",codeSent:"שלחנו קוד בן 6 ספרות אל",back:"חזרה",notMember:"הכתובת הזו לא ברשימת הצוות. בקשו מרועי להוסיף אתכם.",signOut:"יציאה",
  plan:"תוכנית",halls:"אולמות",notes:"רשומות",team:"צוות",today:"היום",noMeet:"אין פגישות ביום הזה",notBooked:"ממתינה לאישור החברה",booked:"מאושרת",attendees:"משתתפים",where:"מיקום",brief:"רקע",questions:"שאלות",open:"פתוח",
- newNote:"+ רשומה",note:"רשומה",save:"שמירה",cancel:"ביטול",onlyMe:"רק אני",teamVis:"כל הצוות",about:"על מה הרשומה",general:"כללי",photos:"תמונות",files:"קבצים",attachFile:"צירוף קובץ",fileHint:"PDF, Word, Excel או PowerPoint, עד 25MB. מי רואה - כמו הרשומה. סיכום AI קורא גם אותם.",fileBig:"הקובץ גדול מ-25MB",fileFail:"לא הצלחתי לפתוח את הקובץ",del:"מחיקה",delQ:"למחוק את הרשומה?",edit:"עריכה",
+ newNote:"+ רשומה",note:"רשומה",save:"שמירה",cancel:"ביטול",onlyMe:"רק אני",teamVis:"כל הצוות",about:"על מה הרשומה",general:"כללי",photos:"תמונות",lgMeet:"פגישה שלי",lgRec:"מומלץ ע\"י הצוות",lgKnown:"מכירים",recShort:"מומלץ",recList:"מומלץ לביקור",recEmpty:"עוד אין המלצות. בכרטיס של חברה - \"ממליץ לבקר\".",recTitle:"המלצות הצוות",recBtn:"ממליץ לבקר",recEdit:"ההמלצה שלי - עריכה",recWhyPh:"למה כדאי לראות? (לא חובה)",recSave:"שמירת המלצה",recRemove:"הסרה",recSaved:"ההמלצה נשמרה - כל הצוות רואה אותה",showOnMap:"הצגה במפה",backToHall:"חזרה לאולם {h}",groundsHint:"לחיצה על אולם פותחת את המפה שלו",mapHint:"לחיצה על דוכן פותחת את כרטיס החברה. + / − להגדלה.",autoShort:"אוטומטי",autoHint:"סומן אוטומטית כי כתבת כאן רשומה.",contacts:"אנשי קשר בחברה",files:"קבצים",attachFile:"צירוף קובץ",fileHint:"PDF, Word, Excel או PowerPoint, עד 25MB. מי רואה - כמו הרשומה. סיכום AI קורא גם אותם.",fileBig:"הקובץ גדול מ-25MB",fileFail:"לא הצלחתי לפתוח את הקובץ",del:"מחיקה",delQ:"למחוק את הרשומה?",edit:"עריכה",
  all:"הכול",mine:"שלי",teamNotes:"של הצוות",noNotes:"אין עדיין רשומות",search:"חיפוש חברה, דוכן או אולם",stands:"דוכנים",meetings:"פגישות",notesHere:"רשומות כאן",addNoteHere:"+ רשומה כאן",
  offline:"אין חיבור - רשומות יישמרו ויישלחו כשהחיבור יחזור",pending:"ממתין לשליחה",saved:"נשמר",members:"חברי הצוות",addMember:"הוספה",name:"שם",lang:"שפה",admin:"מנהל",event:"תערוכה",il:"ישראל",
  directory:"כל המציגים",known:"מציגים שאנחנו מכירים",people:"אנשים",ask:"מה לברר",noRes:"לא נמצא",loading:"טוען...",privateHint:"רק את/ה רואה",remove:"הסרה",subBtn:"חיבור הפגישות שלי ליומן",subTitle:"הפגישות שלי ביומן",subWhat:"חיבור אחד - ומאז כל פגישה שאת/ה מגיע/ה אליה מופיעה ביומן שלך לבד, כולל שינויי שעה וביטולים. ביומן תופיע רשימה נפרדת בשם Klil Fairs.",subIos:"חיבור ליומן של האייפון",subIosHint:"האייפון ישאל \"להירשם ללוח שנה?\" ← הרשמה ← הוספה. אפשר לבחור צבע.",subAnd1:"מעתיקים את הקישור (כפתור למטה)",subAnd2:"פותחים את Google Calendar בדפדפן ← \"הוספה מכתובת URL\" (כפתור למטה)",subAnd3:"מדביקים ← \"הוספת יומן\". אחרי כמה דקות היומן יופיע גם באפליקציה בטלפון",subCopy:"העתקת הקישור",subGoogle:"פתיחת Google Calendar",subGood:"חשוב לדעת",subPt1:"מתעדכן לבד: באייפון כל 15-60 דקות, ב-Google לפעמים כמה שעות.",subPt2:"עורכים פגישות באפליקציה. ביומן הן לקריאה בלבד.",subPt3:"הקישור אישי - רק הפגישות שלך. לא לשתף אותו.",subReset:"יצירת קישור חדש (מנתק את הקודם)",subResetQ:"ליצור קישור חדש? החיבור הקיים ביומן יפסיק להתעדכן ותצטרכו לחבר מחדש.",calIosWhy:"באייפון אפליקציית רשת לא יכולה להוסיף פגישה ליומן לבד - אז זה 3 לחיצות:",calCopied:"פרטי הפגישה הועתקו",calStep1:"לחצו \"פתיחת היומן\" - היומן ייפתח ביום הפגישה",calStep2:"לחצו + ← הדביקו בשדה הכותרת",calStep3:"הגדירו את השעה (שעון מינכן, או שעון ישראל אם אתם עדיין בארץ) ושמרו",calOpen:"פתיחת היומן",munich:"שעון מינכן",icsIosHint:"פרטי הפגישה הועתקו. ביומן: + ← הדבקה בכותרת ← שמירה",icsAndroidHint:"הקובץ ירד - פתחו אותו מההתראה ובחרו יומן (ביומן של Google: מומלץ להוסיף פגישה-פגישה)",whoSees:"מי רואה",until:"עד",sumDay:"סיכום AI של היום",sumDayTitle:"סיכום",sumMeeting:"סיכום AI של הפגישה",sumCompany:"סיכום AI של החברה",sumMine:"סיכום AI של הרשומות שלי",sumMineTitle:"סיכום הרשומות שלי",sumWorking:"מסכם... זה לוקח כמה שניות",sumBasis:"מבוסס על {n} רשומות - שלך ושל הצוות. רשומות פרטיות של אחרים לא נכללות. כדאי לבדוק מספרים מול הרשומות.",sumNotReady:"הסיכומים עוד לא הופעלו - בקרוב",sumLimit:"הגעת למכסת הסיכומים להיום. אפשר שוב מחר.",sumFail:"הסיכום לא הצליח. נסו שוב בעוד רגע.",sumEmpty:"אין עדיין רשומות לסכם כאן.",copy:"העתקה",share:"שיתוף",copied:"הועתק",hallOne:"אולם",nextMeeting:"הפגישה הבאה שלך",nowMeeting:"הפגישה עכשיו",inMin:"בעוד {n} דק׳",inHours:"בעוד {h} שע׳ ו-{m} דק׳",nowOn:"עכשיו",wantVisit:"רוצה לבקר",visited:"ביקרתי",wantShort:"לביקור",doneShort:"ביקרתי",myVisit:"הביקור שלי",visitHint:"רק את/ה רואה את הסימון. לחיצה נוספת מבטלת.",wantList:"מסומנים לביקור",doneList:"ביקרתי",wantEmpty:"עדיין לא סימנת חברות לביקור. סמנ/י כוכב בכרטיס החברה.",doneEmpty:"עדיין לא סימנת חברות שביקרת בהן.",allHalls:"הכול",nsearchPh:"או חיפוש חברה / דוכן (למשל Schuco, B1.331)",mineTitle:"גיבוי אישי",mineHint:"כל הרשומות שכתבת (פרטיות וצוות) עם התמונות, בקובץ ZIP אחד - נשמר אצלך בלבד. כדאי לעשות בסוף התערוכה.",mineBtn:"הורדת הרשומות והתמונות שלי",notesWord:"רשומות",photosWord:"תמונות",sumTitle:"סיכום יומי לצוות",sumHint:"כל לילה בתערוכה ב-22:20 נכתב סיכום יום. כשזה כבוי - רק את/ה מקבל/ת אותו. כשזה פועל - הוא מתפרסם גם כרשומת צוות באפליקציה, בלי הרשומות הפרטיות שלך.",sumOn:"לפרסם לצוות",sumOff:"רק לי",sumIsOn:"פועל - הסיכומים הבאים יתפרסמו לצוות",sumIsOff:"כבוי - הסיכום מגיע רק אליך",sumConfirm:"מעכשיו כל סיכום יומי חדש יתפרסם לכל הצוות באפליקציה. להמשיך?",goal:"מטרת הפגישה",toAsk:"מה לברר",privOnlyYou:"רקע פרטי - רק לך",draftKept:"הטיוטה נשמרה - תחכה לך בפתיחה הבאה",draftRestored:"שחזרנו את הטיוטה שלך",savePrivate:"שמירה פרטית",saveTeam:"שיתוף עם הצוות",fixEmail:"תיקון כתובת המייל",resend:"שליחת קוד שוב",waitResend:"רגע... אפשר לשלוח שוב בעוד כמה שניות",codeResent:"שלחנו קוד חדש",hallLegend:"המספר = מציגים שאנחנו מכירים · קו כתום = יש לנו פגישה באולם",showTeamMeetings:"הצגת עוד {n} פגישות של הצוות ביום הזה",knownCount:"{n} מוכרים",addToCal:"הוספה ליומן",allToCal:"כל הפגישות שלי ליומן",myPlan:"התוכנית שלי",allMeetings:"כל הפגישות",noMineDay:"אין לך פגישות ביום הזה",moreInAll:"פגישות נוספות ב\"כל הפגישות\"",addMeeting:"פגישה משלי",editMeeting:"עריכת פגישה",ownMeeting:"פגישה אישית",going:"אישרתי הגעה",notGoing:"לא אגיע",myPart:"ההשתתפות שלי",meetState:"מצב הפגישה",invRequired:"חשוב שתגיע/י",invShortReq:"חשוב",invOptional:"אופציונלי",invRequiredLong:"התבקשת להגיע",invOptionalLong:"הוזמנת - לבחירתך",youComing:"מגיע/ה?",whoComing:"מגיעים",invites:"הזמנות",invHint:"מי שלא סומן לא רואה את הפגישה בתוכנית שלו (היא עדיין מופיעה ב\"כל הפגישות\"). לא נשלחים מיילים.",mTitle:"שם הפגישה",mTitleHint:"למשל: ביקור בדוכן Schüco",mDay:"יום",mStart:"התחלה",mEnd:"סיום",needOnline:"צריך חיבור לאינטרנט",delMeetQ:"למחוק את הפגישה?",website:"אתר החברה",googleIt:"חיפוש בגוגל",prep:"הכנה",atFair:"בתערוכה",kindLbl:"סוג",about2:"על החברה",exportNotes:"ייצוא רשומות",exportHint:"כל הרשומות שאת/ה רואה (שלך + של הצוות), עם קישורי תמונות, לקובץ - לסיכום עם קלוד",exported:"נשמר",rmHint:"✕ על תמונה מוחק אותה",removeQ:"להסיר מהצוות?",importPlan:"עדכון תוכנית (מנהל)",importHint:"קובץ JSON שקלוד הכין - פגישות, מציגים ותערוכות",chooseFile:"בחירת קובץ",imported:"עודכן",teamHint:"כל חברי הצוות רואים"},
 en:{app:"Klil Exhibitions",email:"Email address",sendCode:"Send me a code",code:"Code from the email",enter:"Sign in",codeSent:"We sent a 6-digit code to",back:"Back",notMember:"This address is not on the team list. Ask Roy to add you.",signOut:"Sign out",
  plan:"Plan",halls:"Halls",notes:"Notes",team:"Team",today:"Today",noMeet:"No meetings this day",notBooked:"Waiting for the company",booked:"Confirmed",attendees:"Attendees",where:"Where",brief:"Background",questions:"Questions",open:"Open",
- newNote:"+ Note",note:"Note",save:"Save",cancel:"Cancel",onlyMe:"Only me",teamVis:"Whole team",about:"Linked to",general:"General",photos:"Photos",files:"Files",attachFile:"Attach file",fileHint:"PDF, Word, Excel or PowerPoint, up to 25MB. Same visibility as the note. AI summaries read them too.",fileBig:"The file is larger than 25MB",fileFail:"Could not open the file",del:"Delete",delQ:"Delete this note?",edit:"Edit",
+ newNote:"+ Note",note:"Note",save:"Save",cancel:"Cancel",onlyMe:"Only me",teamVis:"Whole team",about:"Linked to",general:"General",photos:"Photos",lgMeet:"My meeting",lgRec:"Team recommends",lgKnown:"Known to us",recShort:"Recommended",recList:"Recommended to visit",recEmpty:"No recommendations yet. On a company card - \"Recommend a visit\".",recTitle:"Team recommendations",recBtn:"Recommend a visit",recEdit:"My recommendation - edit",recWhyPh:"Why is it worth seeing? (optional)",recSave:"Save recommendation",recRemove:"Remove",recSaved:"Saved - the whole team sees it",showOnMap:"Show on map",backToHall:"Back to hall {h}",groundsHint:"Tap a hall to open its map",mapHint:"Tap a stand to open the company card. + / − to zoom.",autoShort:"auto",autoHint:"Marked automatically because you wrote a note here.",contacts:"Contacts at the company",files:"Files",attachFile:"Attach file",fileHint:"PDF, Word, Excel or PowerPoint, up to 25MB. Same visibility as the note. AI summaries read them too.",fileBig:"The file is larger than 25MB",fileFail:"Could not open the file",del:"Delete",delQ:"Delete this note?",edit:"Edit",
  all:"All",mine:"Mine",teamNotes:"Team",noNotes:"No notes yet",search:"Search company, stand or hall",stands:"Stands",meetings:"Meetings",notesHere:"Notes here",addNoteHere:"+ Note here",
  offline:"Offline - notes are kept and sent when you're back online",pending:"Waiting to send",saved:"Saved",members:"Team members",addMember:"Add",name:"Name",lang:"Language",admin:"Admin",event:"Fair",il:"Israel",
  directory:"All exhibitors",known:"Exhibitors we know",people:"People",ask:"To ask",noRes:"Nothing found",loading:"Loading...",privateHint:"Only you can see it",remove:"Remove",subBtn:"Connect my meetings to my calendar",subTitle:"My meetings in my calendar",subWhat:"Connect once - from then on every meeting you are coming to appears in your calendar by itself, including time changes and cancellations. It shows as a separate calendar called Klil Fairs.",subIos:"Connect to iPhone Calendar",subIosHint:"The iPhone asks \"Subscribe to calendar?\" - Subscribe - Add. You can pick a colour.",subAnd1:"Copy the link (button below)",subAnd2:"Open Google Calendar in the browser - \"From URL\" (button below)",subAnd3:"Paste - \"Add calendar\". After a few minutes it also shows in the phone app",subCopy:"Copy link",subGoogle:"Open Google Calendar",subGood:"Good to know",subPt1:"Updates by itself: iPhone every 15-60 min, Google sometimes a few hours.",subPt2:"Edit meetings in the app. In the calendar they are read-only.",subPt3:"The link is personal - only your meetings. Do not share it.",subReset:"Create a new link (disconnects the old one)",subResetQ:"Create a new link? The current calendar connection will stop updating and you will need to connect again.",calIosWhy:"On iPhone a web app cannot add an event by itself - so it is 3 taps:",calCopied:"Meeting details copied",calStep1:"Tap \"Open Calendar\" - it opens on the meeting day",calStep2:"Tap + and paste into the title",calStep3:"Set the time (Munich time, or Israel time if you are still home) and tap \"Add\"",calOpen:"Open Calendar",munich:"Munich time",icsIosHint:"Meeting details copied. In Calendar: + then paste in the title, then save",icsAndroidHint:"File downloaded - open it from the notification and pick a calendar (with Google Calendar, add meetings one by one)",whoSees:"Who can see it",until:"until",sumDay:"AI summary of the day",sumDayTitle:"Summary",sumMeeting:"AI summary of the meeting",sumCompany:"AI summary of the company",sumMine:"AI summary of my notes",sumMineTitle:"Summary of my notes",sumWorking:"Summarizing... this takes a few seconds",sumBasis:"Based on {n} notes - yours and the team's. Others' private notes are never included. Check numbers against the notes.",sumNotReady:"Summaries are not switched on yet - coming soon",sumLimit:"You reached today's summary limit. Try again tomorrow.",sumFail:"The summary failed. Try again in a moment.",sumEmpty:"No notes to summarize here yet.",copy:"Copy",share:"Share",copied:"Copied",hallOne:"Hall",nextMeeting:"Your next meeting",nowMeeting:"On now",inMin:"in {n} min",inHours:"in {h} h {m} min",nowOn:"now",wantVisit:"Want to visit",visited:"Visited",wantShort:"To visit",doneShort:"Visited",myVisit:"My visit",visitHint:"Only you see this mark. Tap again to clear it.",wantList:"Marked to visit",doneList:"Visited",wantEmpty:"No companies marked to visit yet. Tap the star on a company card.",doneEmpty:"No companies marked as visited yet.",allHalls:"All",nsearchPh:"or search a company / stand (e.g. Schuco, B1.331)",mineTitle:"Personal backup",mineHint:"All the notes you wrote (private and team) with their photos, in one ZIP file - saved only on your side. Best done at the end of the fair.",mineBtn:"Download my notes and photos",notesWord:"notes",photosWord:"photos",sumTitle:"Daily summary to the team",sumHint:"Every fair night at 22:20 a day summary is written. Off - only you get it. On - it is also posted as a team note in the app, without your private notes.",sumOn:"Post to team",sumOff:"Only me",sumIsOn:"On - next summaries go to the team",sumIsOff:"Off - the summary goes only to you",sumConfirm:"From now on each new day summary will be posted to the whole team in the app. Continue?",goal:"Meeting goal",toAsk:"To ask",privOnlyYou:"Private background - only you",draftKept:"Draft kept - it will be here next time",draftRestored:"Your draft was restored",savePrivate:"Save privately",saveTeam:"Share with the team",fixEmail:"Fix email address",resend:"Resend code",waitResend:"Wait a few seconds before resending",codeResent:"New code sent",hallLegend:"Number = exhibitors we know · orange line = we have a meeting in the hall",showTeamMeetings:"Show {n} more team meetings this day",knownCount:"{n} known",addToCal:"Add to calendar",allToCal:"All my meetings to calendar",myPlan:"My plan",allMeetings:"All meetings",noMineDay:"No meetings for you this day",moreInAll:"more in \"All meetings\"",addMeeting:"My own meeting",editMeeting:"Edit meeting",ownMeeting:"Personal",going:"I'm coming",notGoing:"Not coming",myPart:"My attendance",meetState:"Meeting status",invRequired:"Please come",invShortReq:"Please come",invOptional:"Optional",invRequiredLong:"You are asked to come",invOptionalLong:"You are invited - optional",youComing:"Are you coming?",whoComing:"Coming",invites:"Invitations",invHint:"People not marked won't see this meeting in their plan (it still shows under \"All meetings\"). No emails are sent.",mTitle:"Meeting name",mTitleHint:"e.g. visit Schüco stand",mDay:"Day",mStart:"Start",mEnd:"End",needOnline:"Needs an internet connection",delMeetQ:"Delete this meeting?",website:"Website",googleIt:"Search Google",prep:"Prep",atFair:"At the fair",kindLbl:"Type",about2:"About",exportNotes:"Export notes",exportHint:"All notes you can see (yours + team), with photo links, to a file - for summaries with Claude",exported:"Saved",rmHint:"✕ on a photo removes it",removeQ:"Remove from the team?",importPlan:"Update plan (admin)",importHint:"JSON file prepared by Claude - meetings, exhibitors, fairs",chooseFile:"Choose file",imported:"Updated",teamHint:"Everyone on the team can see it"}};
@@ -146,7 +187,7 @@ setLang.init = () => {document.documentElement.lang=LANG;document.documentElemen
 setLang.init();
 
 /* ---------- state ---------- */
-const S = {user:null, me:null, members:[], events:[], ev:null, meetings:[], exhibitors:[], dir:null, notes:[], photos:[], files:[], urls:{}, tab:localStorage.getItem("kx-tab")||"plan", day:null, nf:"all", q:"", sheet:null, login:{step:"email",email:"",err:""}, online:navigator.onLine, pending:[], open:{}, attend:[], priv:{}, stack:[], visits:(()=>{try{return JSON.parse(localStorage.getItem("kx-visits")||"{}")}catch(e){return {}}})(), hf:"", ns:"", pf:localStorage.getItem("kx-pf")||"mine"};
+const S = {user:null, me:null, members:[], events:[], ev:null, meetings:[], exhibitors:[], dir:null, notes:[], photos:[], files:[], recs:[], hz:1, lastHall:localStorage.getItem("kx-lasthall")||"", urls:{}, tab:localStorage.getItem("kx-tab")||"plan", day:null, nf:"all", q:"", sheet:null, login:{step:"email",email:"",err:""}, online:navigator.onLine, pending:[], open:{}, attend:[], priv:{}, stack:[], visits:(()=>{try{return JSON.parse(localStorage.getItem("kx-visits")||"{}")}catch(e){return {}}})(), hf:"", ns:"", pf:localStorage.getItem("kx-pf")||"mine"};
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
@@ -200,7 +241,7 @@ async function loadAll(){
     const e=await sb.from("events").select("*"); S.events=(e.data||[]).map(r=>({id:r.id,...r.data}));
     const evId=localStorage.getItem("kx-ev"); S.ev=S.events.find(x=>x.id===evId)||pickEvent();
     await loadEvent();
-    cacheSet("kx-cache",{email,data:{members:S.members,me:S.me,events:S.events,ev:S.ev,meetings:S.meetings,exhibitors:S.exhibitors,notes:S.notes,photos:S.photos,files:S.files}});
+    cacheSet("kx-cache",{email,data:{members:S.members,me:S.me,events:S.events,ev:S.ev,meetings:S.meetings,exhibitors:S.exhibitors,notes:S.notes,photos:S.photos,files:S.files,recs:S.recs}});
   }catch(err){ if(!cached) {S.loadErr=String(err.message||err);} }
   S.pending=await OB.all();
   render(); flush();
@@ -222,7 +263,7 @@ async function loadEvent(){
   S.notes=nt.data||[]; S.photos=ph.data||[];
   { const fl=await sb.from("files").select("*").eq("event_id",id).order("created_at",{ascending:true}); if(!fl.error) S.files=fl.data||[]; }
   if(!S.day){const now=new Date().toISOString().slice(0,10);const d=(S.ev.days||[]).find(d=>d.date===now);S.day=(d||(S.ev.days||[])[0]||{}).date;}
-  loadDir();
+  loadDir(); loadHalls(); loadRecs().then(()=>{ if(S.tab==="halls"||S.sheet) render(); });
   setTimeout(loadDesc,3000); // fetch descriptions in the background once, so they also work offline
 }
 async function loadDir(){
@@ -442,6 +483,7 @@ const ICONS={
  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
  star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',
  check:'<path d="M20 6 9 17l-5-5"/>',
+ thumb:'<path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zM7 10l4-7a2 2 0 0 1 3 1.7V9h5.3a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18 21H7"/>',
  x:'<path d="M18 6 6 18M6 6l12 12"/>',
  compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
  pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -466,7 +508,7 @@ function nextCard(){
 }
 
 /* ---------- want to visit / visited (private per person) ---------- */
-function visitOf(x){ if(!x) return ""; for(const id of idsOf(x)){ if(S.visits[id]) return S.visits[id]; } return ""; }
+function visitOf(x){ if(!x) return ""; for(const id of idsOf(x)){ if(S.visits[id]) return S.visits[id]; } return isAutoVisited(x)?"done":""; }
 async function setVisit(id,state){
   const cur=S.visits[id]; const next=cur===state?"":state;
   if(next) S.visits[id]=next; else delete S.visits[id];
@@ -639,6 +681,108 @@ function standItems(){
   _si=out; _siKey=key; return out;
 }
 const idsOf=x=>[x.id,...(x.aliases||[])];
+/* ---------- hall maps, recommendations, automatic "visited" ---------- */
+const HALLS={};
+async function loadHalls(){
+  if(!S.ev) return; const id=S.ev.id; const file=S.ev.hallsFile||("halls-"+id+".json"); if(S.noHalls&&S.noHalls[id]) return; const k="kx-halls-"+id;
+  if(!HALLS[id]){ const c=cacheGet(k); if(c) HALLS[id]=c; }
+  try{ const r=await fetch(file,{cache:"no-cache"}); if(r.status===404){ (S.noHalls=S.noHalls||{})[id]=1; } if(r.ok){ HALLS[id]=await r.json(); try{localStorage.setItem(k,JSON.stringify(HALLS[id]));}catch(e){} } }catch(e){}
+  if(HALLS[id]&&(S.tab==="halls"||(S.sheet&&S.sheet.type==="hall"))) render();
+}
+const hallData=()=>S.ev&&HALLS[S.ev.id];
+function logoOf(x){ const d=hallData(); if(!d||!d.logos) return ""; for(const c of codesOf(x)){ const f=d.logos[c]; if(f) return d.logoBase+f+(f.includes(".")?"":".jpg"); } return ""; }
+const logoImg=(x,cls)=>{ const u=logoOf(x); return u?`<img class="${cls}" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""; };
+const codesOf=x=>String((x&&(x.stand||x.where))||"").toUpperCase().split(/[\/,;\s]+/).map(s=>s.trim()).filter(s=>/^[A-Z]\d\.\w+$/.test(s));
+let _av=null,_avKey=null;
+function autoVisit(){
+  const key=S.notes.length+"|"+S.pending.length+"|"+(S.notes[0]&&S.notes[0].id)+"|"+S.meetings.length;
+  if(_av&&_avKey===key) return _av;
+  const ids=new Set(), codes=new Set();
+  allNotes().filter(n=>n.author===S.user.id&&n.kind!=="prep").forEach(n=>{
+    if(n.exhibitor_id) ids.add(n.exhibitor_id);
+    if(n.meeting_id){ const m=S.meetings.find(x=>x.id===n.meeting_id); if(m){ if(m.exhibitor) ids.add(m.exhibitor); codesOf(m).forEach(c=>codes.add(c)); } }
+  });
+  _av={ids,codes}; _avKey=key; return _av;
+}
+function isAutoVisited(x){ if(!x) return false; const a=autoVisit(); return idsOf(x).some(i=>a.ids.has(i))||codesOf(x).some(c=>a.codes.has(c)); }
+function recsFor(x){ if(!x) return []; const ids=idsOf(x); return (S.recs||[]).filter(r=>ids.includes(r.exhibitor_id)); }
+function myMeetFor(x){ const cs=codesOf(x); return S.meetings.filter(m=>isMine(m)&&(m.exhibitor===x.id||codesOf(m).some(c=>cs.includes(c)))).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))[0]||null; }
+const ST_ORDER=["done","meet","rec","want","known"];
+function statusOf(x){ const v=visitOf(x); if(v==="done") return "done"; if(myMeetFor(x)) return "meet"; if(recsFor(x).length) return "rec"; if(v==="want") return "want"; return x.kind==="known"?"known":""; }
+let _ss=null,_ssKey="";
+function standStatus(){
+  const key=[standItems().length,JSON.stringify(S.visits).length,(S.recs||[]).length,S.meetings.length,S.notes.length,S.pending.length,S.attend.length].join("|");
+  if(_ss&&_ssKey===key) return _ss;
+  const map=new Map();
+  const put=(code,st,x)=>{ const cur=map.get(code); if(!cur){ map.set(code,{st,items:x?[x]:[]}); return; } if(x&&!cur.items.includes(x)) cur.items.push(x); if(st&&(!cur.st||ST_ORDER.indexOf(st)<ST_ORDER.indexOf(cur.st))) cur.st=st; };
+  standItems().forEach(x=>{ const st=statusOf(x); codesOf(x).forEach(c=>put(c,st,x)); });
+  S.meetings.filter(isMine).forEach(m=>codesOf(m).forEach(c=>{ const cur=map.get(c); if(!cur||cur.st!=="done") put(c,"meet",null); }));
+  _ss=map; _ssKey=key; return map;
+}
+const GROWS=[["C",["","C1","C2","C3","C4","C5","C6"]],["B",["B0","B1","B2","B3","B4","B5","B6"]],["-",[]],["A",["","A1","A2","A3","A4","A5","A6"]]];
+function hallCounts(h){ const c={meet:0,rec:0,want:0,done:0,known:0}; standStatus().forEach((v,code)=>{ if(code.startsWith(h+".")&&v.st) c[v.st]++; }); return c; }
+function groundsSvg(){
+  const W=48,H=66,G=5,X0=4; let y=4, out="";
+  const ent=LANG==="he"?["כניסה מערב","כניסה מזרח"]:["West entrance","East entrance"];
+  for(const [row,cells] of GROWS){
+    if(row==="-"){ out+=`<rect x="${X0}" y="${y}" width="${7*W+6*G}" height="26" rx="6" class="atr"/><text x="${X0+6}" y="${y+17}" class="ent">◂ ${ent[0]}</text><text x="${X0+7*W+6*G-6}" y="${y+17}" class="ent" text-anchor="end">${ent[1]} ▸</text>`; y+=26+G; continue; }
+    cells.forEach((h,i)=>{ if(!h) return; const x=X0+i*(W+G), hh=h==="B0"?H*0.62:H, yy=y+(H-hh)/2; const c=hallCounts(h); const has=c.meet||c.known||c.rec||c.want||c.done;
+      const cls=c.meet?"gh meet":has?"gh known":"gh"; const last=S.lastHall===h;
+      out+=`<g class="ghall" data-hall="${h}"><rect x="${x}" y="${yy}" width="${W}" height="${hh}" rx="7" class="${cls}${last?" last":""}"/><text x="${x+W/2}" y="${yy+22}" class="gt">${h}</text>`;
+      const pips=[["meet","★"],["rec","▲"],["done","✓"]].filter(p=>c[p[0]]); const known=c.known+c.want+c.rec+c.done+c.meet;
+      if(known) out+=`<text x="${x+W/2}" y="${yy+38}" class="gn">${known}</text>`;
+      if(pips.length) out+=`<text x="${x+W/2}" y="${yy+hh-9}" class="gp">${pips.map(p=>`<tspan class="p-${p[0]}">${p[1]}${c[p[0]]>1?c[p[0]]:""}</tspan>`).join(" ")}</text>`;
+      out+=`</g>`; });
+    y+=H+G;
+  }
+  return `<svg class="grounds" viewBox="0 0 ${X0*2+7*W+6*G} ${y}" direction="ltr" role="img" aria-label="${t("halls")}">${out}</svg>`;
+}
+function hallNeighbours(h){ const r=h[0], n=+h.slice(1); const has=x=>GROWS.some(([,c])=>c.includes(x));
+  const N=r==="B"&&n>0?"C"+n:r==="A"?"B"+n:"", Sx=r==="C"?"B"+n:r==="B"&&n>0?"A"+n:"", Wx=n>1?r+(n-1):(r==="B"&&n===1?"B0":""), E=n<6?r+(n+1):"";
+  return {N:has(N)?N:"",S:has(Sx)?Sx:"",W:has(Wx)?Wx:"",E:has(E)?E:""}; }
+function hallSvg(h,hl){
+  const d=hallData(); const hd=d&&d.halls&&d.halls[h]; if(!hd) return "";
+  const M=60, st=standStatus(), nb=hallNeighbours(h);
+  const lab=x=>{ const n=String(x.name||"").split(/\s[-–|]\s|\s\/\s/)[0].replace(/\(.*?\)/g,"").replace(/\b(S\.?p\.?A\.?|GmbH|S\.?A\.?|N\.?V\.?|Ltd\.?|AG|KG|Co\.|SL|S\.L\.|d\.o\.o\.|International|Group|Industrie)\b/gi,"").trim(); return n.replace(/[\s.,;:-]+$/,"").split(/\s+/).slice(0,2).join(" ").replace(/[\s.,;:-]+$/,"").slice(0,16); };
+  let body="";
+  hd.s.forEach(([c,x,y,w,hh])=>{ const code=h+"."+c; const v=st.get(code); const s=v&&v.st||""; const hit=hl&&hl.includes(code);
+    const lg=(s||hit)&&d.logos&&d.logos[code]?d.logoBase+d.logos[code]+(d.logos[code].includes(".")?"":".jpg"):"";
+    body+=`<g data-stand="${code}"><rect x="${x+M}" y="${y+M}" width="${w}" height="${hh}" class="st ${s?"s-"+s:""}${lg?" lgst":""}${hit?" hl":""}"/>`;
+    if(lg){ const pd=Math.min(14,w*0.12,hh*0.12); const t0=v&&v.items.length?lab(v.items[0]):c; const f0=Math.max(11,Math.min(26,(w-8)/(t0.length*0.56),hh*0.4)); body+=`<text x="${x+M+w/2}" y="${y+M+hh/2+f0*0.35}" font-size="${f0.toFixed(0)}" class="sl">${esc(t0)}</text><image href="${esc(lg)}" x="${x+M+pd}" y="${y+M+pd}" width="${w-2*pd}" height="${hh-2*pd}" preserveAspectRatio="xMidYMid meet" onerror="this.remove()"/>`; }
+    else if(s&&v.items.length){ const t1=lab(v.items[0]); const fs=Math.max(11,Math.min(30,(w-8)/(t1.length*0.56),hh*0.42)); if(fs>=13) body+=`<text x="${x+M+w/2}" y="${y+M+hh/2+fs*0.35}" font-size="${fs.toFixed(0)}" class="sl">${esc(t1)}</text>`; }
+    else if(w>60&&hh>40) body+=`<text x="${x+M+w/2}" y="${y+M+hh/2+5}" class="sn">${esc(c)}</text>`;
+    if(s==="meet") body+=`<circle cx="${x+M+w-2}" cy="${y+M+2}" r="17" class="starbg"/><text x="${x+M+w-2}" y="${y+M+11}" class="star" text-anchor="middle">★</text>`;
+    if(hit) body+=`<circle cx="${x+M+w/2}" cy="${y+M+hh/2}" r="${Math.max(w,hh)/2+14}" class="pulse"/>`;
+    body+=`</g>`; });
+  const W=hd.w+2*M, H=hd.h+2*M;
+  const nbt=(txt,x,y,anchor,hall)=>txt?`<g data-hall="${hall}"><text x="${x}" y="${y}" text-anchor="${anchor}" class="nbt">${txt}</text></g>`:"";
+  body+=nbt(nb.N?"▲ "+nb.N:"",W/2,40,"middle",nb.N)+nbt(nb.S?"▼ "+nb.S:"",W/2,H-16,"middle",nb.S)+nbt(nb.W?"◀ "+nb.W:"",10,H/2,"start",nb.W)+nbt(nb.E?nb.E+" ▶":"",W-10,H/2,"end",nb.E);
+  return `<div class="hmap" style="--z:${S.hz||1}"><svg viewBox="0 0 ${W} ${H}" direction="ltr" role="img" aria-label="${t("hallOne")} ${h}"><rect x="${M-14}" y="${M-14}" width="${hd.w+28}" height="${hd.h+28}" rx="18" class="hbg"/>${body}</svg></div>`;
+}
+function mapLegend(){ return `<div class="legend"><span><i class="lg s-meet"></i>★ ${t("lgMeet")}</span><span><i class="lg s-rec"></i>${t("lgRec")}</span><span><i class="lg s-want"></i>${t("wantShort")}</span><span><i class="lg s-done"></i>${t("doneShort")}</span><span><i class="lg s-known"></i>${t("lgKnown")}</span></div>`; }
+function openStand(code){
+  const v=standStatus().get(code); let x=v&&v.items[0];
+  if(!x){ x=standItems().find(e=>codesOf(e).includes(code)); }
+  if(x){ pushSheet(); S.sheet={type:"ex",id:x.id}; render(); loadDesc(); return; }
+  const m=S.meetings.find(mm=>codesOf(mm).includes(code)); if(m){ pushSheet(); S.sheet={type:"meet",id:m.id}; render(); return; }
+  toast(code);
+}
+function openOnMap(stand){ const cs=codesOf({stand}); if(!cs.length) return; const h=hallOf(cs[0]); pushSheet(); S.lastHall=h; try{localStorage.setItem("kx-lasthall",h);}catch(e){} S.sheet={type:"hall",id:h,hl:cs}; render(); setTimeout(()=>{ const el=document.querySelector(".hmap .hl"); if(el&&el.scrollIntoView) el.scrollIntoView({block:"center",inline:"center"}); },60); }
+async function saveRec(xid,reason){
+  if(needOnline()) return;
+  const r=await sb.from("recs").upsert({event_id:S.ev.id,exhibitor_id:xid,author:S.user.id,author_email:S.user.email,reason:(reason||"").trim().slice(0,500)},{onConflict:"event_id,exhibitor_id,author"});
+  if(r.error){ toast(r.error.message); return; } await loadRecs(); S.open["rec:"+xid]=false; render(); toast(t("recSaved"));
+}
+async function delRec(xid){ if(needOnline()) return; const r=await sb.from("recs").delete().eq("event_id",S.ev.id).eq("exhibitor_id",xid).eq("author",S.user.id); if(r.error){toast(r.error.message);return;} await loadRecs(); render(); }
+async function loadRecs(){ if(!S.ev) return; const r=await sb.from("recs").select("*").eq("event_id",S.ev.id).order("created_at"); if(!r.error) S.recs=r.data||[]; }
+function recBlock(x){
+  const rs=recsFor(x), mine=rs.find(r=>r.author===S.user.id), open=S.open["rec:"+x.id];
+  return `<div class="lbl">${t("recTitle")}${rs.length?` (${rs.length})`:""}</div>
+  ${rs.map(r=>`<div class="rec"><b>${esc(r.author===S.user.id?t("mine"):memberName(r.author_email))}</b>${r.reason?`<span dir="auto"> - ${esc(r.reason)}</span>`:""}</div>`).join("")}
+  ${open?`<textarea id="recwhy" dir="auto" style="min-height:70px" placeholder="${t("recWhyPh")}">${esc(mine&&mine.reason||"")}</textarea><p></p><div class="nact"><button class="btn" data-a="recsave" data-x="${esc(x.id)}">${t("recSave")}</button>${mine?`<button class="chip" data-a="recdel" data-x="${esc(x.id)}">${I("trash")} ${t("recRemove")}</button>`:""}</div>`
+  :`<button class="chip ${mine?"on":""}" data-a="recopen" data-x="${esc(x.id)}">${I("thumb")} ${mine?t("recEdit"):t("recBtn")}</button>`}`;
+}
+
 function vHalls(){
   const q=S.q.trim().toLowerCase();
   const mineH=new Set(S.meetings.map(m=>hallOf(m.stand)).filter(Boolean));
@@ -648,6 +792,9 @@ function vHalls(){
   if(q){
     const nq=norm(q); const items=standItems().filter(x=>norm((x.name||"")+(x.stand||"")+(x.country||"")).includes(nq)||norm(x.stand).includes(nq)).slice(0,80);
     list=items.length?items.map(rowEx).join(""):`<div class="empty">${t("noRes")}</div>`;
+  }else if(S.hf==="rec"){
+    const ks=standItems().filter(x=>recsFor(x).length).sort((a,b)=>recsFor(b).length-recsFor(a).length||String(a.stand).localeCompare(String(b.stand),undefined,{numeric:true}));
+    list=`<div class="lbl">${t("recList")} (${ks.length})</div>`+(ks.length?ks.map(rowEx).join(""):`<div class="empty">${t("recEmpty")}</div>`);
   }else if(S.hf){
     const ks=standItems().filter(x=>visitOf(x)===S.hf).sort((a,b)=>String(a.stand).localeCompare(String(b.stand),undefined,{numeric:true}));
     list=`<div class="lbl">${S.hf==="want"?t("wantList"):t("doneList")} (${ks.length})</div>`+(ks.length?ks.map(rowEx).join(""):`<div class="empty">${S.hf==="want"?t("wantEmpty"):t("doneEmpty")}</div>`);
@@ -655,17 +802,18 @@ function vHalls(){
     const ks=S.exhibitors.filter(x=>x.known||x.priority||true).sort((a,b)=>String(a.stand).localeCompare(String(b.stand),undefined,{numeric:true}));
     list=`<div class="lbl">${t("known")} (${ks.length})</div>`+ks.map(rowEx).join("");
   }
-  const nW=standItems().filter(x=>visitOf(x)==="want").length, nD=standItems().filter(x=>visitOf(x)==="done").length;
+  const nW=standItems().filter(x=>visitOf(x)==="want").length, nD=standItems().filter(x=>visitOf(x)==="done").length, nR=standItems().filter(x=>recsFor(x).length).length;
   return `<input type="search" id="q" placeholder="${t("search")}" value="${esc(S.q)}">
-  ${q?"":`<div class="seg sm" style="margin-top:8px"><button class="${!S.hf?"on":""}" data-hf="">${t("allHalls")}</button><button class="${S.hf==="want"?"on":""}" data-hf="want">${I("star")} ${t("wantShort")} (${nW})</button><button class="${S.hf==="done"?"on":""}" data-hf="done">${I("check")} ${t("doneShort")} (${nD})</button></div>`}
-  ${q||S.hf?"":`<div class="lbl">${t("halls")}</div><p class="m" style="margin:0 0 6px">${t("hallLegend")}</p>${hallRows(halls).map(row=>`<div class="hgrid">${row.map(h=>{const n=S.exhibitors.filter(x=>hallOf(x.stand)===h).length;return `<button class="${mineH.has(h)?"mine":""}" data-hall="${esc(h)}">${esc(h)}<small>${n||"&nbsp;"}</small></button>`}).join("")}</div>`).join("")}`}
+  ${q?"":`<div class="seg sm" style="margin-top:8px"><button class="${!S.hf?"on":""}" data-hf="">${t("allHalls")}</button><button class="${S.hf==="want"?"on":""}" data-hf="want">${I("star")} ${t("wantShort")} (${nW})</button><button class="${S.hf==="rec"?"on":""}" data-hf="rec">${I("thumb")} ${t("recShort")} (${nR})</button><button class="${S.hf==="done"?"on":""}" data-hf="done">${I("check")} ${t("doneShort")} (${nD})</button></div>`}
+  ${q||S.hf||!hallData()?"":`<div class="lbl">${t("halls")}</div>${S.lastHall?`<button class="btn ghost full" data-hall="${esc(S.lastHall)}" style="margin-bottom:8px">${I("pin")} ${t("backToHall").replace("{h}",esc(S.lastHall))}</button>`:""}${groundsSvg()}<p class="m" style="margin:2px 0 0">${t("groundsHint")}</p>`}
+  ${q||S.hf||hallData()?"":`<div class="lbl">${t("halls")}</div><p class="m" style="margin:0 0 6px">${t("hallLegend")}</p>${hallRows(halls).map(row=>`<div class="hgrid">${row.map(h=>{const n=S.exhibitors.filter(x=>hallOf(x.stand)===h).length;return `<button class="${mineH.has(h)?"mine":""}" data-hall="${esc(h)}">${esc(h)}<small>${n||"&nbsp;"}</small></button>`}).join("")}</div>`).join("")}`}
   ${list}`;
 }
 function hallRows(halls){ const byL={}; halls.forEach(h=>{const k=/^[A-Z]/.test(h)?h[0]:"#"; (byL[k]=byL[k]||[]).push(h);}); const keys=Object.keys(byL).sort((a,b)=>a==="#"?1:b==="#"?-1:b.localeCompare(a)); return keys.map(k=>byL[k].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))); }
 function rowEx(x){
   const nn=allNotes().filter(n=>idsOf(x).includes(n.exhibitor_id)).length;
-  const meet=S.meetings.find(m=>m.exhibitor===x.id);
-  return `<div class="card tap" data-ex="${esc(x.id)}"><div class="row"><span class="t" dir="ltr">${esc(x.stand||"")}</span><div style="flex:1"><b><bdi>${esc(x.name)}</bdi></b>${meet?`<span class="badge">${esc(meet.start)}</span>`:""}${visitBadge(x)}${nn?`<span class="badge">${I("note")} ${nn}</span>`:""}${x.country?`<div class="m">${esc(x.country)}</div>`:""}</div></div></div>`;
+  const meet=myMeetFor(x)||S.meetings.find(m=>m.exhibitor===x.id); const rc=recsFor(x).length;
+  return `<div class="card tap" data-ex="${esc(x.id)}"><div class="row"><span class="t" dir="ltr">${esc(x.stand||"")}</span><div style="flex:1"><b><bdi>${esc(x.name)}</bdi></b>${meet?`<span class="badge ${isMine(meet)?"meetb":""}">${isMine(meet)?"★ ":""}${esc(meet.start)}</span>`:""}${rc?`<span class="badge recb">▲ ${rc}</span>`:""}${visitBadge(x)}${nn?`<span class="badge">${I("note")} ${nn}</span>`:""}${x.country?`<div class="m">${esc(x.country)}</div>`:""}</div>${x.kind==="known"||meet||rc||visitOf(x)?logoImg(x,"rowlogo"):""}</div></div>`;
 }
 function noteCard(n){
   const mine=n.author===S.user.id, ph=S.photos.filter(p=>p.note_id===n.id);
@@ -694,7 +842,7 @@ function vTeam(){
   <div class="lbl">${t("sumTitle")}</div><p class="m">${t("sumHint")}</p><div class="seg"><button class="${S.sumOn===true?"on":""}" data-a="sumrel" data-v="1">${I("users")} ${t("sumOn")}</button><button class="${S.sumOn===false?"on":""}" data-a="sumrel" data-v="0">${I("lock")} ${t("sumOff")}</button></div><div class="m" id="sumres">${S.sumOn===undefined?t("loading"):S.sumOn?t("sumIsOn"):t("sumIsOff")}</div>
   <div class="lbl">${t("exportNotes")}</div><p class="m">${t("exportHint")}</p><button class="btn ghost" data-a="exportnotes">${I("down")} ${t("exportNotes")}</button><div id="expres" class="m"></div><div class="lbl">${t("importPlan")}</div><p class="m">${t("importHint")}</p><label class="btn ghost">${t("chooseFile")}<input type="file" accept=".json,application/json" hidden id="impfile"></label><div id="impres" class="m"></div>`:""}
   <p></p><div class="lbl">${t("lang")}</div><div class="seg"><button class="${LANG==="he"?"on":""}" data-setlang="he">עברית</button><button class="${LANG==="en"?"on":""}" data-setlang="en">English</button></div>
-  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button><p class="m" style="margin-top:18px">v24</p>`;
+  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button><p class="m" style="margin-top:18px">v25</p>`;
 }
 function vSheet(){
   if(S.sheet&&S.sheet.type==="calsub"){ const sh=S.sheet; const https="https:"+(sh.url||""), webcal="webcal:"+(sh.url||"");
@@ -726,7 +874,7 @@ function vSheet(){
     const ns=allNotes().filter(n=>n.meeting_id===m.id).sort((a,b)=>(a.kind==="prep"?0:1)-(b.kind==="prep"?0:1));
     return `<div class="sh"><b><bdi>${esc(m.title)}</bdi></b><button class="x" data-a="close" aria-label="close">${I("x")}</button></div>
     <div class="m">${esc(fmtDay(m.date))} · ${esc(m.start)}${m.end?"-"+esc(m.end):""}${ilTime(m.date,m.start)?` (${t("il")} ${ilTime(m.date,m.start)})`:""} </div><div class="lbl">${t("meetState")}</div><div>${m.status==="notbooked"?`<span class="badge nb" style="margin:0">${t("notBooked")}</span>`:m.status==="own"?`<span class="badge" style="margin:0">${t("ownMeeting")}</span>`:`<span class="badge team" style="margin:0">${t("booked")}</span>`}</div>
-    ${m.where||m.stand?`<div class="lbl">${t("where")}</div><div dir="auto" style="text-align:start">${esc(whereText(m))}</div>`:""}
+    ${m.where||m.stand?`<div class="lbl">${t("where")}</div><div dir="auto" style="text-align:start">${esc(whereText(m))}</div>${codesOf(m).length&&hallData()?`<div class="nact"><button class="chip" data-a="showmap" data-s="${esc(codesOf(m).join("/"))}">${I("pin")} ${t("showOnMap")}</button></div>`:""}`:""}
     ${m.goal?`<div class="lbl">${t("goal")}</div><div dir="auto" style="text-align:start">${esc(m.goal)}</div>`:""}
     ${(m.teamQuestions||[]).length?`<div class="lbl">${t("toAsk")}</div><ul dir="auto">${m.teamQuestions.map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`:""}
     ${(()=>{const i=inviteOf(m,S.user.email), a=myAttend(m); return `<div class="lbl">${t("myPart")}${i==="required"?" - "+t("invRequiredLong"):i==="optional"?" - "+t("invOptionalLong"):""}</div><div class="seg"><button class="${(a===true||(a===null&&i==="required"))?"on":""}" data-going="1">${I("check")} ${t("going")}</button><button class="${a===false?"on":""}" data-going="0">${I("x")} ${t("notGoing")}</button></div>`;})()}
@@ -757,11 +905,13 @@ function vSheet(){
     const ms=S.meetings.filter(m=>m.exhibitor===x.id||(x.stand&&m.stand===x.stand));
     const ns=allNotes().filter(n=>xids.includes(n.exhibitor_id)||ms.some(m=>m.id===n.meeting_id)).sort((a,b)=>(a.kind==="prep"?0:1)-(b.kind==="prep"?0:1));
     return `<div class="sh"><b><bdi>${esc(x.name)}</bdi></b><button class="x" data-a="close" aria-label="close">${I("x")}</button></div>
-    <div class="m" dir="ltr" style="text-align:start">${esc(x.stand||"")}${x.country?" · "+esc(x.country):""}</div>
-    <div class="nact">${webOf(x)?`<a class="chip" href="${esc(/^http/.test(webOf(x))?webOf(x):"https://"+webOf(x))}" target="_blank" rel="noopener">${I("globe")} ${t("website")}</a>`:`<a class="chip" href="https://www.google.com/search?q=${encodeURIComponent((x.name||"")+" "+(x.country||""))}" target="_blank" rel="noopener">${I("search")} ${t("googleIt")}</a>`}</div>
-    <div class="lbl">${t("myVisit")}</div><div class="seg"><button class="${visitOf(x)==="want"?"on":""}" data-visit="want" data-x="${esc(x.id)}">${I("star")} ${t("wantVisit")}</button><button class="${visitOf(x)==="done"?"on":""}" data-visit="done" data-x="${esc(x.id)}">${I("check")} ${t("visited")}</button></div><p class="m" style="margin:4px 0 0">${t("visitHint")}</p>
+    ${logoImg(x,"exlogo")}<div class="m" dir="ltr" style="text-align:start">${esc(x.stand||"")}${x.country?" · "+esc(x.country):""}</div>
+    <div class="stchips">${(()=>{const mm=myMeetFor(x), v=visitOf(x), rs=recsFor(x); return (mm?`<span class="sc s-meet">★ ${t("lgMeet")} ${esc(fmtDay(mm.date))} ${esc(mm.start)}</span>`:"")+(v==="done"?`<span class="sc s-done">✓ ${t("doneShort")}${isAutoVisited(x)&&!idsOf(x).some(i=>S.visits[i])?" ("+t("autoShort")+")":""}</span>`:v==="want"?`<span class="sc s-want">☆ ${t("wantShort")}</span>`:"")+(rs.length?`<span class="sc s-rec">▲ ${t("recShort")} ${rs.length}</span>`:"");})()}</div>
+    <div class="nact">${codesOf(x).length&&hallData()?`<button class="chip" data-a="showmap" data-s="${esc(x.stand)}">${I("pin")} ${t("showOnMap")}</button>`:""}${webOf(x)?`<a class="chip" href="${esc(/^http/.test(webOf(x))?webOf(x):"https://"+webOf(x))}" target="_blank" rel="noopener">${I("globe")} ${t("website")}</a>`:`<a class="chip" href="https://www.google.com/search?q=${encodeURIComponent((x.name||"")+" "+(x.country||""))}" target="_blank" rel="noopener">${I("search")} ${t("googleIt")}</a>`}</div>
+    <div class="lbl">${t("myVisit")}</div><div class="seg"><button class="${visitOf(x)==="want"?"on":""}" data-visit="want" data-x="${esc(x.id)}">${I("star")} ${t("wantVisit")}</button><button class="${visitOf(x)==="done"?"on":""}" data-visit="done" data-x="${esc(x.id)}">${I("check")} ${t("visited")}</button></div><p class="m" style="margin:4px 0 0">${t("visitHint")}${isAutoVisited(x)?" "+t("autoHint"):""}</p>
+    ${recBlock(x)}
     ${descOf(x)?`<div class="lbl">${t("about2")}</div><div class="desc ${S.open["d:"+x.id]?"":"clamp4"}" dir="ltr" data-a="expanddesc" data-x="${esc(x.id)}">${esc(descOf(x))}</div>`:""}
-    ${x.people?`<div class="lbl">${t("people")}</div><div dir="auto" style="text-align:start">${esc(x.people)}</div>`:""}
+    ${x.people?`<div class="lbl">${t("contacts")}</div><div dir="auto" style="text-align:start">${esc(x.people)}</div>`:""}
     ${privBlock("x:"+x.id)}
     ${ms.length?`<div class="lbl">${t("meetings")}</div>${ms.map(m=>`<div class="card tap" data-meet="${esc(m.id)}"><b><bdi>${esc(m.title)}</bdi></b> <span class="m">${esc(fmtDay(m.date))} ${esc(m.start)}</span></div>`).join("")}`:""}
     <div class="lbl">${t("notesHere")} (${ns.length})</div>${ns.map(noteCard).join("")}
@@ -771,8 +921,10 @@ function vSheet(){
   if(sh.type==="hall"){
     const vr=x=>visitOf(x)==="want"?0:x.kind==="known"?1:2;
     const items=standItems().filter(x=>hallOf(x.stand)===sh.id).sort((a,b)=>(vr(a)-vr(b))||String(a.stand).localeCompare(String(b.stand),undefined,{numeric:true}));
-    const ms=S.meetings.filter(m=>hallOf(m.stand)===sh.id);
-    return `<div class="sh"><b>${t("hallOne")} ${esc(sh.id)}</b><button class="x" data-a="close" aria-label="close">${I("x")}</button></div>
+    const ms=S.meetings.filter(m=>hallOf(m.stand)===sh.id&&isMine(m));
+    const hm=hallSvg(sh.id,sh.hl);
+    return `<div class="sh"><b>${t("hallOne")} ${esc(sh.id)}</b>${hm?`<button class="x" data-a="zout" aria-label="zoom out">−</button><button class="x" data-a="zin" aria-label="zoom in">+</button>`:""}<button class="x" data-a="close" aria-label="close">${I("x")}</button></div>
+    ${hm?hm+mapLegend()+`<p class="m" style="margin:2px 0 6px">${t("mapHint")}</p>`:""}
     ${ms.length?`<div class="lbl">${t("meetings")}</div>${ms.map(m=>`<div class="card tap" data-meet="${esc(m.id)}"><div class="row"><span class="t">${esc(m.start)}</span><div><b><bdi>${esc(m.title)}</bdi></b> <span class="m">${esc(m.stand)} · ${esc(fmtDay(m.date))}</span></div></div></div>`).join("")}`:""}
     <div class="lbl">${t("stands")}: ${items.length} · ${t("knownCount").replace("{n}",items.filter(i=>i.kind==="known").length)}</div>${items.slice(0,300).map(rowEx).join("")}`;
   }
@@ -810,7 +962,7 @@ function readNoteForm(){ const d=S.sheet.d; const b=$("#nbody"); if(b) d.body=b.
 setInterval(()=>{ if(S.me&&S.tab==="plan"&&!S.sheet&&!document.querySelector("input:focus,textarea:focus")) render(); },60000);
 /* ---------- events ---------- */
 document.addEventListener("click",async e=>{
-  const el=e.target.closest("[data-a],[data-tab],[data-day],[data-meet],[data-ex],[data-hall],[data-nf],[data-vis],[data-editnote],[data-view],[data-rmnew],[data-rmold],[data-setlang],[data-rmmember],[data-delnote],[data-kind],[data-pf],[data-going],[data-inv],[data-mvis],[data-visit],[data-hf],[data-pick],[data-fopen],[data-rmfold],[data-rmfnew]");
+  const el=e.target.closest("[data-a],[data-tab],[data-day],[data-meet],[data-ex],[data-hall],[data-nf],[data-vis],[data-editnote],[data-view],[data-rmnew],[data-rmold],[data-setlang],[data-rmmember],[data-delnote],[data-kind],[data-pf],[data-going],[data-inv],[data-mvis],[data-visit],[data-hf],[data-pick],[data-fopen],[data-rmfold],[data-rmfnew],[data-stand]");
   if(!el) return;
   const a=el.dataset.a;
   if(a==="closebg"&&e.target!==el) return;
@@ -818,7 +970,8 @@ document.addEventListener("click",async e=>{
   if(el.dataset.day){S.day=el.dataset.day;render();return;}
   if(el.dataset.meet){pushSheet();S.sheet={type:"meet",id:el.dataset.meet};render();return;}
   if(el.dataset.ex){pushSheet();S.sheet={type:"ex",id:el.dataset.ex};render();loadDesc();return;}
-  if(el.dataset.hall){S.sheet={type:"hall",id:el.dataset.hall};render();return;}
+  if(el.dataset.stand){openStand(el.dataset.stand);return;}
+  if(el.dataset.hall){ const h=el.dataset.hall; S.lastHall=h; try{localStorage.setItem("kx-lasthall",h);}catch(e){} if(S.sheet&&S.sheet.type==="hall"){S.sheet={type:"hall",id:h};} else {S.sheet={type:"hall",id:h};} render(); const sc=document.querySelector(".sheet>div"); if(sc) sc.scrollTop=0; return;}
   if(el.dataset.nf){S.nf=el.dataset.nf;render();return;}
   if(el.dataset.visit){setVisit(el.dataset.x,el.dataset.visit);return;}
   if(el.dataset.hf!==undefined){S.hf=el.dataset.hf;render();return;}
@@ -869,6 +1022,12 @@ document.addEventListener("click",async e=>{
     case "editmeet": {const m=S.meetings.find(x=>x.id===el.dataset.m); S.sheet={type:"meetform",d:{...m}}; render(); break;}
     case "savemeet": saveMeeting(); break;
     case "delmeet": deleteMeeting(el.dataset.m); break;
+    case "showmap": openOnMap(el.dataset.s); break;
+    case "zin": S.hz=Math.min(4,(S.hz||1)+1); render(); break;
+    case "zout": S.hz=Math.max(1,(S.hz||1)-1); render(); break;
+    case "recopen": S.open["rec:"+el.dataset.x]=true; render(); setTimeout(()=>{const r=$("#recwhy"); if(r) r.focus();},50); break;
+    case "recsave": saveRec(el.dataset.x,($("#recwhy")||{}).value||""); break;
+    case "recdel": delRec(el.dataset.x); break;
     case "expanddesc": S.open["d:"+el.dataset.x]=!S.open["d:"+el.dataset.x]; render(); break;
     case "exportnotes": exportNotes(); break;
     case "dlmine": downloadMine(); break;
