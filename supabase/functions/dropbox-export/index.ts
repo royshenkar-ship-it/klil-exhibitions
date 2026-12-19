@@ -2,7 +2,8 @@
 // Routes (verify_jwt OFF; no secret ever passes through the page):
 //   GET  ?setup=1            -> redirects to Dropbox consent (only while no Dropbox account is connected)
 //   GET  ?code=...&state=... -> Dropbox returns here; stores the refresh token (only if the Dropbox account email is an admin's)
-//   POST / GET (no params)   -> runs the export (rate limited to once per 10 minutes)
+//   POST / GET (no params)   -> imports released team day-summaries, then runs the export (export rate limited to once per 10 minutes)
+//   POST {action:"summary_status"|"summary_release", on} with an admin's Bearer token -> read / set the "post nightly summary to team" switch
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
@@ -51,6 +52,50 @@ async function dbxUpload(tok: string, path: string, body: Uint8Array | string) {
     body: typeof body === "string" ? new TextEncoder().encode(body) : body,
   });
   if (!r.ok) throw new Error(`upload ${path}: ${r.status} ${(await r.text()).slice(0, 200)}`);
+}
+
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type, apikey, x-client-info", "access-control-allow-methods": "POST, GET, OPTIONS" };
+const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", ...CORS } });
+
+async function dbxList(tok: string, path: string) {
+  const r = await fetch("https://api.dropboxapi.com/2/files/list_folder", { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" }, body: JSON.stringify({ path }) });
+  if (r.status === 409) return [];
+  if (!r.ok) throw new Error("list " + r.status);
+  return (await r.json()).entries ?? [];
+}
+async function dbxDownload(tok: string, path: string) {
+  const r = await fetch("https://content.dropboxapi.com/2/files/download", { method: "POST", headers: { authorization: "Bearer " + tok, "Dropbox-API-Arg": JSON.stringify({ path }).replace(/[\u007f-\uffff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0")) } });
+  if (!r.ok) throw new Error("download " + r.status);
+  return await r.text();
+}
+
+// Team day-summaries written by Roy's nightly task to /<event>/summaries/team/<date>.md are posted into the app
+// as a team note - only while Roy's release switch is on, and only files written after he switched it on.
+async function importSummaries(tok: string) {
+  const rel = await getSetting("summary_release");
+  if (!rel || !rel.startsWith("on|")) return 0;
+  const since = Date.parse(rel.slice(3));
+  const done = new Set(JSON.parse((await getSetting("summaries_imported")) || "[]"));
+  const { data: events } = await sb.from("events").select("id,data");
+  const admins = await adminEmails();
+  const { data: users } = await sb.auth.admin.listUsers({ perPage: 200 });
+  const author = (users?.users ?? []).find((x) => admins.includes(String(x.email || "").toLowerCase()) && String(x.email).toLowerCase() === "roy@klil.co.il") || (users?.users ?? []).find((x) => admins.includes(String(x.email || "").toLowerCase()));
+  if (!author) return 0;
+  let n = 0;
+  for (const ev of events ?? []) {
+    const folder = `/${safe(ev.data?.name || ev.id)}/summaries/team`;
+    for (const f of await dbxList(tok, folder)) {
+      if (f[".tag"] !== "file" || !f.name.endsWith(".md") || done.has(f.path_lower)) continue;
+      if (Date.parse(f.server_modified) < since) continue;
+      const text = (await dbxDownload(tok, f.path_display)).trim();
+      if (!text) continue;
+      const { error } = await sb.from("notes").insert({ id: crypto.randomUUID(), author: author.id, author_email: author.email, event_id: ev.id, body: "🤖 סיכום יום אוטומטי\n\n" + text, visibility: "team", kind: "fair" });
+      if (error) throw new Error("insert summary: " + error.message);
+      done.add(f.path_lower); n++;
+    }
+  }
+  await setSetting("summaries_imported", JSON.stringify([...done]));
+  return n;
 }
 
 const safe = (s: string) => String(s || "").replace(/[\\/:*?"<>|]+/g, "-").trim().slice(0, 60);
@@ -125,6 +170,7 @@ async function runExport() {
 }
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const u = new URL(req.url);
   try {
     if (u.searchParams.get("setup")) {
@@ -153,9 +199,21 @@ Deno.serve(async (req) => {
       await setSetting("oauth_state", "");
       return html(`Connected to Dropbox (${email}). Exports will go to Dropbox / Apps / Klil Exhibitions Export. You can close this page.`);
     }
+    let body: any = {};
+    if (req.method === "POST") { try { body = await req.json(); } catch { body = {}; } }
+    if (body.action === "summary_status" || body.action === "summary_release") {
+      const jwt = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+      const { data: ud } = await sb.auth.getUser(jwt);
+      const email = String(ud?.user?.email || "").toLowerCase();
+      if (!email || !(await adminEmails()).includes(email)) return json({ error: "admins only" }, 403);
+      if (body.action === "summary_release") await setSetting("summary_release", body.on ? "on|" + new Date().toISOString() : "off");
+      const v = (await getSetting("summary_release")) || "off";
+      return json({ on: v.startsWith("on|"), since: v.startsWith("on|") ? v.slice(3) : null });
+    }
+    const imported = await importSummaries(await accessToken());
     const res = await runExport();
-    return new Response(JSON.stringify(res), { headers: { "content-type": "application/json" } });
+    return json({ imported, ...res });
   } catch (e) {
-    return new Response(JSON.stringify({ error: String((e as Error).message || e) }), { status: 500, headers: { "content-type": "application/json" } });
+    return json({ error: String((e as Error).message || e) }, 500);
   }
 });
