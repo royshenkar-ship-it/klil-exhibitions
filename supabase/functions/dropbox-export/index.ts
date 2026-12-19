@@ -141,7 +141,7 @@ async function importCalendarInbox(tok: string) {
       if (row) {
         const d = row.data || {}; const isCal = String(row.id).startsWith("cal-");
         const inv = { ...(d.invites || {}) }; for (const x of invited) inv[x] = inv[x] || "required";
-        const nd = { ...d, calUid: uid, date: e.date, start: e.start, end: end || d.end || "", invites: Object.keys(inv).length ? inv : d.invites, ...(isCal ? { title: String(e.title || "").slice(0, 200), stand: String(e.location || "").slice(0, 120) } : {}) };
+        const nd = { ...d, calRemoved: undefined, calUid: uid, date: e.date, start: e.start, end: end || d.end || "", invites: Object.keys(inv).length ? inv : d.invites, ...(isCal ? { title: String(e.title || "").slice(0, 200), stand: String(e.location || "").slice(0, 120) } : {}) };
         const vis = isCal && invited.length ? "team" : row.visibility;
         if (JSON.stringify(nd) === JSON.stringify(d) && vis === row.visibility) continue;
         const { error } = await sb.from("meetings").update({ data: nd, visibility: vis, updated_at: new Date().toISOString() }).eq("id", row.id);
