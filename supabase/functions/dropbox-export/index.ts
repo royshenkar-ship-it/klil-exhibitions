@@ -65,7 +65,7 @@ async function dbxList(tok: string, path: string) {
 }
 async function dbxDownload(tok: string, path: string) {
   const r = await fetch("https://content.dropboxapi.com/2/files/download", { method: "POST", headers: { authorization: "Bearer " + tok, "Dropbox-API-Arg": JSON.stringify({ path }).replace(/[\u007f-\uffff]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0")) } });
-  if (!r.ok) throw new Error("download " + r.status);
+  if (!r.ok) throw new Error("download " + r.status + " " + (await r.text()).slice(0, 200));
   return await r.text();
 }
 
