@@ -100,6 +100,7 @@ async function importSummaries(tok: string) {
 
 // Roy's own calendar -> app: a daily task reads his Mac calendar and writes /<event>/inbox/roy-calendar.json
 // ({events:[{uid,title,date,start,end,location}]}, Munich local times). Each becomes Roy's PRIVATE own meeting (he can share it).
+const calDiag: string[] = [];
 async function importCalendarInbox(tok: string) {
   // Roy's calendar is the source for his meetings. Each calendar event is linked to one app meeting (data.calUid):
   // an existing plan meeting it matches (same day, start within 45 min, shared word) or a new "cal-" meeting.
@@ -109,7 +110,7 @@ async function importCalendarInbox(tok: string) {
   const admins = await adminEmails();
   const { data: users } = await sb.auth.admin.listUsers({ perPage: 200 });
   const roy = (users?.users ?? []).find((x) => String(x.email || "").toLowerCase() === "roy@klil.co.il") || (users?.users ?? []).find((x) => admins.includes(String(x.email || "").toLowerCase()));
-  if (!roy) return 0;
+  if (!roy) { calDiag.push("no roy user"); return 0; }
   const { data: mem } = await sb.from("members").select("email");
   const memberSet = new Set((mem ?? []).map((m) => m.email.toLowerCase()));
   const royEmails = new Set([String(roy.email).toLowerCase(), ...admins]);
@@ -119,10 +120,11 @@ async function importCalendarInbox(tok: string) {
   for (const ev of events ?? []) {
     const path = `/${safe(ev.data?.name || ev.id)}/inbox/roy-calendar.json`;
     let raw = "";
-    try { raw = await dbxDownload(tok, path); } catch { continue; }
+    try { raw = await dbxDownload(tok, path); } catch (e) { calDiag.push(path + ": " + String((e as Error).message)); continue; }
     let j: any = {}; try { j = JSON.parse(raw); } catch { continue; }
     const days = (ev.data?.days || []).map((d: any) => d.date);
     const list = (j.events || []).slice(0, 200).filter((e: any) => e?.uid && /^\d{4}-\d{2}-\d{2}$/.test(e.date || "") && /^\d{2}:\d{2}$/.test(e.start || "") && (!days.length || days.includes(e.date)));
+    calDiag.push(`${path}: ${(j.events || []).length} events, ${list.length} in fair days`);
     const { data: all } = await sb.from("meetings").select("id,data,owner,visibility").eq("event_id", ev.id);
     const meetings = all ?? [];
     const seen = new Set<string>();
@@ -282,7 +284,7 @@ Deno.serve(async (req) => {
     const imported = await importSummaries(dtok);
     const calendar = await importCalendarInbox(dtok);
     const res = await runExport();
-    return json({ imported, calendar, ...res });
+    return json({ imported, calendar, calDiag, ...res });
   } catch (e) {
     return json({ error: String((e as Error).message || e) }, 500);
   }
