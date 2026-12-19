@@ -244,14 +244,13 @@ Deno.serve(async (req) => {
   const u = new URL(req.url);
   try {
     if (u.searchParams.get("setup")) {
-      if (await getSetting("dropbox_refresh_token")) return html("Dropbox is already connected. Nothing to do.");
+      if (!u.searchParams.get("reconnect") && await getSetting("dropbox_refresh_token")) return html("Dropbox is already connected. Nothing to do.");
       const state = crypto.randomUUID();
       await setSetting("oauth_state", state);
       const q = new URLSearchParams({ client_id: DBX_KEY, response_type: "code", token_access_type: "offline", redirect_uri: SELF, state });
       return Response.redirect("https://www.dropbox.com/oauth2/authorize?" + q, 302);
     }
     if (u.searchParams.get("code")) {
-      if (await getSetting("dropbox_refresh_token")) return html("Dropbox is already connected.");
       if (u.searchParams.get("state") !== (await getSetting("oauth_state"))) return html("Link expired - start again.", 400);
       const r = await fetch("https://api.dropboxapi.com/oauth2/token", {
         method: "POST",
