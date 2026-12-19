@@ -98,6 +98,42 @@ async function importSummaries(tok: string) {
   return n;
 }
 
+// Roy's own calendar -> app: a daily task reads his Mac calendar and writes /<event>/inbox/roy-calendar.json
+// ({events:[{uid,title,date,start,end,location}]}, Munich local times). Each becomes Roy's PRIVATE own meeting (he can share it).
+async function importCalendarInbox(tok: string) {
+  const { data: events } = await sb.from("events").select("id,data");
+  const admins = await adminEmails();
+  const { data: users } = await sb.auth.admin.listUsers({ perPage: 200 });
+  const roy = (users?.users ?? []).find((x) => String(x.email || "").toLowerCase() === "roy@klil.co.il") || (users?.users ?? []).find((x) => admins.includes(String(x.email || "").toLowerCase()));
+  if (!roy) return 0;
+  let n = 0;
+  for (const ev of events ?? []) {
+    const path = `/${safe(ev.data?.name || ev.id)}/inbox/roy-calendar.json`;
+    let raw = "";
+    try { raw = await dbxDownload(tok, path); } catch { continue; }
+    let j: any = {}; try { j = JSON.parse(raw); } catch { continue; }
+    for (const e of (j.events || []).slice(0, 200)) {
+      if (!e?.uid || !/^\d{4}-\d{2}-\d{2}$/.test(e.date || "") || !/^\d{2}:\d{2}$/.test(e.start || "")) continue;
+      const days = (ev.data?.days || []).map((d: any) => d.date);
+      if (days.length && !days.includes(e.date)) continue;
+      let h = 0; for (const ch of String(e.uid)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const id = "cal-" + h.toString(36) + "-" + String(e.uid).replace(/[^\w]/g, "").slice(0, 12);
+      const { data: cur } = await sb.from("meetings").select("id,data").eq("id", id).maybeSingle();
+      const base = { title: String(e.title || "").slice(0, 200), date: e.date, start: e.start, end: /^\d{2}:\d{2}$/.test(e.end || "") ? e.end : "", stand: String(e.location || "").slice(0, 120), status: "own", source: "calendar", calUid: String(e.uid).slice(0, 200) };
+      if (cur) {
+        const d = cur.data || {};
+        if (d.title === base.title && d.date === base.date && d.start === base.start && d.end === base.end && d.stand === base.stand) continue;
+        await sb.from("meetings").update({ data: { ...d, ...base }, updated_at: new Date().toISOString() }).eq("id", id);
+      } else {
+        const { error } = await sb.from("meetings").insert({ id, event_id: ev.id, owner: roy.id, visibility: "private", data: base, updated_at: new Date().toISOString() });
+        if (error) throw new Error("calendar import: " + error.message);
+      }
+      n++;
+    }
+  }
+  return n;
+}
+
 const safe = (s: string) => String(s || "").replace(/[\\/:*?"<>|]+/g, "-").trim().slice(0, 60);
 
 async function runExport() {
@@ -210,9 +246,11 @@ Deno.serve(async (req) => {
       const v = (await getSetting("summary_release")) || "off";
       return json({ on: v.startsWith("on|"), since: v.startsWith("on|") ? v.slice(3) : null });
     }
-    const imported = await importSummaries(await accessToken());
+    const dtok = await accessToken();
+    const imported = await importSummaries(dtok);
+    const calendar = await importCalendarInbox(dtok);
     const res = await runExport();
-    return json({ imported, ...res });
+    return json({ imported, calendar, ...res });
   } catch (e) {
     return json({ error: String((e as Error).message || e) }, 500);
   }
