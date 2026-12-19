@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
         "BEGIN:VALARM", "ACTION:DISPLAY", fold("DESCRIPTION:" + esc(m.title || "")), "TRIGGER:-PT15M", "END:VALARM", "END:VEVENT");
     }
     L.push("END:VCALENDAR");
-    return new Response(L.join("\r\n") + "\r\n", { headers: { "content-type": "text/calendar; charset=utf-8", "cache-control": "no-store" } });
+    return new Response(L.join("\r\n") + "\r\n", { headers: { "content-type": "text/calendar; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" } });
   } catch (_e) {
     return new Response("error", { status: 500 });
   }

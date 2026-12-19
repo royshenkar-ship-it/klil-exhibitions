@@ -119,6 +119,14 @@ async function importCalendarInbox(tok: string) {
       let h = 0; for (const ch of String(e.uid)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
       const id = "cal-" + h.toString(36) + "-" + String(e.uid).replace(/[^\w]/g, "").slice(0, 12);
       const { data: cur } = await sb.from("meetings").select("id,data").eq("id", id).maybeSingle();
+      if (!cur) { // skip if the plan already has this meeting (same day, start within 45 min, a shared word of 4+ letters)
+        const words = (x: string) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z\u0590-\u05ff0-9]+/).filter((w) => w.length >= 4 && !["klil", "visit", "meeting", "dinner"].includes(w));
+        const toMin = (h: string) => +h.slice(0, 2) * 60 + +h.slice(3, 5);
+        const { data: same } = await sb.from("meetings").select("id,data,owner").eq("event_id", ev.id);
+        const ew = words(e.title + " " + (e.location || ""));
+        const dup = (same ?? []).some((r: any) => !String(r.id).startsWith("cal-") && r.data?.date === e.date && r.data?.start && Math.abs(toMin(r.data.start) - toMin(e.start)) <= 45 && words((r.data.title || "") + " " + (r.data.stand || "")).some((w: string) => ew.includes(w)));
+        if (dup) continue;
+      }
       const base = { title: String(e.title || "").slice(0, 200), date: e.date, start: e.start, end: /^\d{2}:\d{2}$/.test(e.end || "") ? e.end : "", stand: String(e.location || "").slice(0, 120), status: "own", source: "calendar", calUid: String(e.uid).slice(0, 200) };
       if (cur) {
         const d = cur.data || {};
