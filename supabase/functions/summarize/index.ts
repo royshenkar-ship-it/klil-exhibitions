@@ -3,6 +3,7 @@
 // with the member's own Bearer token. Uses ONLY notes that member may see: team notes + their own private notes.
 // Needs secret ANTHROPIC_API_KEY (entered by Roy in Supabase -> Edge Functions -> Secrets).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { unzipSync, strFromU8 } from "npm:fflate@0.8.2";
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const SB_SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || (() => { try { const j = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); return j.default || Object.values(j)[0] || ""; } catch { return ""; } })();
@@ -12,6 +13,25 @@ const DAILY_LIMIT = 25;
 const sb = createClient(SB_URL, SB_SERVICE, { auth: { persistSession: false } });
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type, apikey, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", ...CORS } });
+
+// --- attached files: PDFs go to Claude as documents; Word/Excel/PowerPoint (new formats) as extracted text ---
+const MAX_FILES = 6, MAX_PDF_BYTES = 18 * 1024 * 1024, MAX_TEXT = 40000;
+const xmlText = (x: string) => x.replace(/<\/w:p>|<\/a:p>|<\/row>/g, "\n").replace(/<w:tab\/>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/[ \t]+/g, " ").replace(/\n\s+/g, "\n").trim();
+function officeText(name: string, buf: Uint8Array): string | null {
+  const ext = (name.split(".").pop() || "").toLowerCase();
+  if (!["docx", "xlsx", "pptx"].includes(ext)) return null;
+  try {
+    const z = unzipSync(buf);
+    const keys = Object.keys(z);
+    let parts: string[] = [];
+    if (ext === "docx") parts = keys.filter((k) => /^word\/(document|footnotes|endnotes)\.xml$/.test(k));
+    if (ext === "xlsx") parts = keys.filter((k) => k === "xl/sharedStrings.xml" || /^xl\/worksheets\/sheet\d+\.xml$/.test(k));
+    if (ext === "pptx") parts = keys.filter((k) => /^ppt\/slides\/slide\d+\.xml$/.test(k)).sort((a, b) => Number(a.match(/\d+/)![0]) - Number(b.match(/\d+/)![0]));
+    const txt = parts.map((k) => xmlText(strFromU8(z[k]))).join("\n\n").trim();
+    return txt.slice(0, MAX_TEXT);
+  } catch { return null; }
+}
+const b64 = (u: Uint8Array) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
 
 const munichDate = (iso: string, tz = "Europe/Berlin") => new Date(iso).toLocaleDateString("en-CA", { timeZone: tz });
 const munichTime = (iso: string, tz = "Europe/Berlin") => new Date(iso).toLocaleString("en-GB", { timeZone: tz, weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -67,28 +87,50 @@ Deno.serve(async (req) => {
     } else return json({ error: "scope" }, 400);
     if (!list.length) return json({ text: "", empty: true });
 
+    // files attached to the chosen notes - only ones this person may see
+    const noteIds = list.slice(-200).map((n) => n.id);
+    const { data: frows } = noteIds.length ? await sb.from("files").select("*").in("note_id", noteIds).order("created_at") : { data: [] as any[] };
+    const fileRows = (frows ?? []).filter((f: any) => f.visibility === "team" || f.owner === user.id);
+    const docBlocks: any[] = []; const fileLines: string[] = []; let pdfBytes = 0;
+    for (const f of fileRows.slice(-MAX_FILES)) {
+      const nm = String(f.name || "file"); const ext = (nm.split(".").pop() || "").toLowerCase();
+      const dl = await sb.storage.from("files").download(f.path); if (dl.error || !dl.data) { fileLines.push(`- ${nm}: could not be read`); continue; }
+      const buf = new Uint8Array(await dl.data.arrayBuffer());
+      if (ext === "pdf" && pdfBytes + buf.length <= MAX_PDF_BYTES) {
+        pdfBytes += buf.length;
+        docBlocks.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: b64(buf) }, title: nm.slice(0, 200) });
+        fileLines.push(`- ${nm} (attached as a document)`);
+      } else {
+        const t = officeText(nm, buf);
+        if (t) fileLines.push(`- ${nm} (text extracted):\n<<<\n${t}\n>>>`);
+        else fileLines.push(`- ${nm}: ${ext === "pdf" ? "too large to include" : "old format, not read - mention it by name only"}`);
+      }
+    }
+    if (fileRows.length > MAX_FILES) fileLines.push(`- ${fileRows.length - MAX_FILES} more older files not read`);
+
+    const fc = (id: string) => fileRows.filter((f: any) => f.note_id === id).map((f: any) => f.name).join(", ");
     const pc = (id: string) => (photos ?? []).filter((p) => p.note_id === id).length;
     const lines = list.slice(-200).map((n) => {
       const m = n.meeting_id ? M[n.meeting_id] : null; const x = n.exhibitor_id ? X[n.exhibitor_id] : null;
       const about = m ? `meeting "${m.title}"${m.stand ? " @" + m.stand : ""}` : x ? `company "${x.name}"${x.stand ? " @" + x.stand : ""}` : (n.exhibitor_id ? `company id ${n.exhibitor_id}` : "general");
-      return `- [${munichTime(n.created_at, tz)}] ${who(n.author_email)} (${n.visibility === "team" ? "team" : "private-own"}, ${n.kind || "fair"}) about ${about}${pc(n.id) ? `, ${pc(n.id)} photos` : ""}:\n  ${String(n.body || "").replace(/\n/g, "\n  ")}`;
+      return `- [${munichTime(n.created_at, tz)}] ${who(n.author_email)} (${n.visibility === "team" ? "team" : "private-own"}, ${n.kind || "fair"}) about ${about}${pc(n.id) ? `, ${pc(n.id)} photos` : ""}${fc(n.id) ? `, files: ${fc(n.id)}` : ""}:\n  ${String(n.body || "").replace(/\n/g, "\n  ")}`;
     }).join("\n");
 
     const sys = lang === "he"
       ? `אתה מסכם הערות של משלחת קליל תעשיות (מערכות אלומיניום לחלונות, דלתות וחזיתות) בתערוכה ${ev?.data?.name || ""}. כתוב בעברית מקצועית, ידידותית וקצרה. השתמש במקף רגיל (-), לעולם לא במקף ארוך. שמות חברות ואנשים באנגלית כפי שנכתבו. מונחים: "אקסטרוזיה" (לא "מיצוק"), "טבעים" (לא "תבניות"). רק מה שכתוב בהערות - אסור להמציא עובדות, מחירים או מספרים. מספרים, מחירים וזמני אספקה בדיוק כפי שנכתבו. מבנה: שורת כותרת, 3-5 נקודות עיקריות, לפי חברה/פגישה 1-3 נקודות, "משימות להמשך" (מי, מה, עד מתי אם כתוב), ו"פתוח לבירור" אם יש. טקסט פשוט, אפשר *מודגש* כמו בוואטסאפ, בלי סימני markdown אחרים.`
       : `You summarize notes written by the Klil Industries delegation (aluminium window, door and facade systems) at ${ev?.data?.name || "the fair"}. Write short, friendly, professional English. Use plain hyphens, never long dashes. Only what the notes say - never invent facts, prices or numbers; keep numbers exactly as written. Structure: a title line, 3-5 key points, 1-3 points per company/meeting, "Follow-ups" (who, what, by when if stated), and "Open questions" if any. Plain text; *bold* allowed as in WhatsApp, no other markdown.`;
-    const ask = `${scope === "day" ? "Summary of the day " + title : scope === "mine" ? "Summary of my notes" : "Summary for " + title}\n\nNotes (oldest first):\n${lines}`;
+    const ask = `${scope === "day" ? "Summary of the day " + title : scope === "mine" ? "Summary of my notes" : "Summary for " + title}\n\nNotes (oldest first):\n${lines}${fileLines.length ? `\n\nAttached files (background material added to the notes; use what is relevant, say which file a point comes from):\n${fileLines.join("\n")}` : ""}`;
 
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 1500, system: sys, messages: [{ role: "user", content: ask }] }),
+      body: JSON.stringify({ model: MODEL, max_tokens: 1500, system: sys, messages: [{ role: "user", content: [...docBlocks, { type: "text", text: ask }] }] }),
     });
     const j = await r.json();
     if (!r.ok) return json({ error: "ai", detail: String(j?.error?.message || r.status).slice(0, 200) }, 502);
     const text = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim();
     await sb.from("kx_settings").upsert({ key: ck, value: String(used + 1), updated_at: new Date().toISOString() });
-    return json({ text, count: list.length, left: DAILY_LIMIT - used - 1 });
+    return json({ text, count: list.length, files: fileRows.length, left: DAILY_LIMIT - used - 1 });
   } catch (e) {
     return json({ error: String((e as Error).message || e) }, 500);
   }

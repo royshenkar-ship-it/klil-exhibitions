@@ -67,6 +67,12 @@ textarea{min-height:140px;resize:vertical}
 .seg button{flex:1;border:0;background:var(--card);padding:10px;cursor:pointer}
 .seg button.on{background:var(--navy);color:var(--card);font-weight:600}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.flist{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.fchip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:10px;max-width:100%}
+.fchip .fopen{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;font-size:14px;max-width:240px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fchip .fi{font-size:11px;font-weight:700;color:#fff;background:var(--teal);border-radius:4px;padding:2px 5px}
+.fchip .frm{all:unset;cursor:pointer;padding:6px 10px;color:var(--mute,#888)}
+.fadd{display:inline-flex;align-items:center;gap:4px}
 .thumbs img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer;background:var(--soft)}
 .thumbs .add{width:84px;height:84px;border:1px dashed var(--mute);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--mute);cursor:pointer}
 .ph{position:relative}
@@ -123,13 +129,13 @@ const sb = (window.__mockSB || supabase.createClient(SB_URL, SB_KEY, {auth:{pers
 const T = {
 he:{app:"קליל תערוכות",email:"כתובת מייל",sendCode:"שלחו לי קוד",code:"הקוד מהמייל",enter:"כניסה",codeSent:"שלחנו קוד בן 6 ספרות אל",back:"חזרה",notMember:"הכתובת הזו לא ברשימת הצוות. בקשו מרועי להוסיף אתכם.",signOut:"יציאה",
  plan:"תוכנית",halls:"אולמות",notes:"רשומות",team:"צוות",today:"היום",noMeet:"אין פגישות ביום הזה",notBooked:"ממתינה לאישור החברה",booked:"מאושרת",attendees:"משתתפים",where:"מיקום",brief:"רקע",questions:"שאלות",open:"פתוח",
- newNote:"+ רשומה",note:"רשומה",save:"שמירה",cancel:"ביטול",onlyMe:"רק אני",teamVis:"כל הצוות",about:"על מה הרשומה",general:"כללי",photos:"תמונות",del:"מחיקה",delQ:"למחוק את הרשומה?",edit:"עריכה",
+ newNote:"+ רשומה",note:"רשומה",save:"שמירה",cancel:"ביטול",onlyMe:"רק אני",teamVis:"כל הצוות",about:"על מה הרשומה",general:"כללי",photos:"תמונות",files:"קבצים",attachFile:"צירוף קובץ",fileHint:"PDF, Word, Excel או PowerPoint, עד 25MB. מי רואה - כמו הרשומה. סיכום AI קורא גם אותם.",fileBig:"הקובץ גדול מ-25MB",fileFail:"לא הצלחתי לפתוח את הקובץ",del:"מחיקה",delQ:"למחוק את הרשומה?",edit:"עריכה",
  all:"הכול",mine:"שלי",teamNotes:"של הצוות",noNotes:"אין עדיין רשומות",search:"חיפוש חברה, דוכן או אולם",stands:"דוכנים",meetings:"פגישות",notesHere:"רשומות כאן",addNoteHere:"+ רשומה כאן",
  offline:"אין חיבור - רשומות יישמרו ויישלחו כשהחיבור יחזור",pending:"ממתין לשליחה",saved:"נשמר",members:"חברי הצוות",addMember:"הוספה",name:"שם",lang:"שפה",admin:"מנהל",event:"תערוכה",il:"ישראל",
  directory:"כל המציגים",known:"מציגים שאנחנו מכירים",people:"אנשים",ask:"מה לברר",noRes:"לא נמצא",loading:"טוען...",privateHint:"רק את/ה רואה",remove:"הסרה",subBtn:"חיבור הפגישות שלי ליומן",subTitle:"הפגישות שלי ביומן",subWhat:"חיבור אחד - ומאז כל פגישה שאת/ה מגיע/ה אליה מופיעה ביומן שלך לבד, כולל שינויי שעה וביטולים. ביומן תופיע רשימה נפרדת בשם Klil Fairs.",subIos:"חיבור ליומן של האייפון",subIosHint:"האייפון ישאל \"להירשם ללוח שנה?\" ← הרשמה ← הוספה. אפשר לבחור צבע.",subAnd1:"מעתיקים את הקישור (כפתור למטה)",subAnd2:"פותחים את Google Calendar בדפדפן ← \"הוספה מכתובת URL\" (כפתור למטה)",subAnd3:"מדביקים ← \"הוספת יומן\". אחרי כמה דקות היומן יופיע גם באפליקציה בטלפון",subCopy:"העתקת הקישור",subGoogle:"פתיחת Google Calendar",subGood:"חשוב לדעת",subPt1:"מתעדכן לבד: באייפון כל 15-60 דקות, ב-Google לפעמים כמה שעות.",subPt2:"עורכים פגישות באפליקציה. ביומן הן לקריאה בלבד.",subPt3:"הקישור אישי - רק הפגישות שלך. לא לשתף אותו.",subReset:"יצירת קישור חדש (מנתק את הקודם)",subResetQ:"ליצור קישור חדש? החיבור הקיים ביומן יפסיק להתעדכן ותצטרכו לחבר מחדש.",calIosWhy:"באייפון אפליקציית רשת לא יכולה להוסיף פגישה ליומן לבד - אז זה 3 לחיצות:",calCopied:"פרטי הפגישה הועתקו",calStep1:"לחצו \"פתיחת היומן\" - היומן ייפתח ביום הפגישה",calStep2:"לחצו + ← הדביקו בשדה הכותרת",calStep3:"הגדירו את השעה (שעון מינכן, או שעון ישראל אם אתם עדיין בארץ) ושמרו",calOpen:"פתיחת היומן",munich:"שעון מינכן",icsIosHint:"פרטי הפגישה הועתקו. ביומן: + ← הדבקה בכותרת ← שמירה",icsAndroidHint:"הקובץ ירד - פתחו אותו מההתראה ובחרו יומן (ביומן של Google: מומלץ להוסיף פגישה-פגישה)",whoSees:"מי רואה",until:"עד",sumDay:"סיכום AI של היום",sumDayTitle:"סיכום",sumMeeting:"סיכום AI של הפגישה",sumCompany:"סיכום AI של החברה",sumMine:"סיכום AI של הרשומות שלי",sumMineTitle:"סיכום הרשומות שלי",sumWorking:"מסכם... זה לוקח כמה שניות",sumBasis:"מבוסס על {n} רשומות - שלך ושל הצוות. רשומות פרטיות של אחרים לא נכללות. כדאי לבדוק מספרים מול הרשומות.",sumNotReady:"הסיכומים עוד לא הופעלו - בקרוב",sumLimit:"הגעת למכסת הסיכומים להיום. אפשר שוב מחר.",sumFail:"הסיכום לא הצליח. נסו שוב בעוד רגע.",sumEmpty:"אין עדיין רשומות לסכם כאן.",copy:"העתקה",share:"שיתוף",copied:"הועתק",hallOne:"אולם",nextMeeting:"הפגישה הבאה שלך",nowMeeting:"הפגישה עכשיו",inMin:"בעוד {n} דק׳",inHours:"בעוד {h} שע׳ ו-{m} דק׳",nowOn:"עכשיו",wantVisit:"רוצה לבקר",visited:"ביקרתי",wantShort:"לביקור",doneShort:"ביקרתי",myVisit:"הביקור שלי",visitHint:"רק את/ה רואה את הסימון. לחיצה נוספת מבטלת.",wantList:"מסומנים לביקור",doneList:"ביקרתי",wantEmpty:"עדיין לא סימנת חברות לביקור. סמנ/י כוכב בכרטיס החברה.",doneEmpty:"עדיין לא סימנת חברות שביקרת בהן.",allHalls:"הכול",nsearchPh:"או חיפוש חברה / דוכן (למשל Schuco, B1.331)",mineTitle:"גיבוי אישי",mineHint:"כל הרשומות שכתבת (פרטיות וצוות) עם התמונות, בקובץ ZIP אחד - נשמר אצלך בלבד. כדאי לעשות בסוף התערוכה.",mineBtn:"הורדת הרשומות והתמונות שלי",notesWord:"רשומות",photosWord:"תמונות",sumTitle:"סיכום יומי לצוות",sumHint:"כל לילה בתערוכה ב-22:20 נכתב סיכום יום. כשזה כבוי - רק את/ה מקבל/ת אותו. כשזה פועל - הוא מתפרסם גם כרשומת צוות באפליקציה, בלי הרשומות הפרטיות שלך.",sumOn:"לפרסם לצוות",sumOff:"רק לי",sumIsOn:"פועל - הסיכומים הבאים יתפרסמו לצוות",sumIsOff:"כבוי - הסיכום מגיע רק אליך",sumConfirm:"מעכשיו כל סיכום יומי חדש יתפרסם לכל הצוות באפליקציה. להמשיך?",goal:"מטרת הפגישה",toAsk:"מה לברר",privOnlyYou:"רקע פרטי - רק לך",draftKept:"הטיוטה נשמרה - תחכה לך בפתיחה הבאה",draftRestored:"שחזרנו את הטיוטה שלך",savePrivate:"שמירה פרטית",saveTeam:"שיתוף עם הצוות",fixEmail:"תיקון כתובת המייל",resend:"שליחת קוד שוב",waitResend:"רגע... אפשר לשלוח שוב בעוד כמה שניות",codeResent:"שלחנו קוד חדש",hallLegend:"המספר = מציגים שאנחנו מכירים · קו כתום = יש לנו פגישה באולם",showTeamMeetings:"הצגת עוד {n} פגישות של הצוות ביום הזה",knownCount:"{n} מוכרים",addToCal:"הוספה ליומן",allToCal:"כל הפגישות שלי ליומן",myPlan:"התוכנית שלי",allMeetings:"כל הפגישות",noMineDay:"אין לך פגישות ביום הזה",moreInAll:"פגישות נוספות ב\"כל הפגישות\"",addMeeting:"פגישה משלי",editMeeting:"עריכת פגישה",ownMeeting:"פגישה אישית",going:"אישרתי הגעה",notGoing:"לא אגיע",myPart:"ההשתתפות שלי",meetState:"מצב הפגישה",invRequired:"חשוב שתגיע/י",invShortReq:"חשוב",invOptional:"אופציונלי",invRequiredLong:"התבקשת להגיע",invOptionalLong:"הוזמנת - לבחירתך",youComing:"מגיע/ה?",whoComing:"מגיעים",invites:"הזמנות",invHint:"מי שלא סומן לא רואה את הפגישה בתוכנית שלו (היא עדיין מופיעה ב\"כל הפגישות\"). לא נשלחים מיילים.",mTitle:"שם הפגישה",mTitleHint:"למשל: ביקור בדוכן Schüco",mDay:"יום",mStart:"התחלה",mEnd:"סיום",needOnline:"צריך חיבור לאינטרנט",delMeetQ:"למחוק את הפגישה?",website:"אתר החברה",googleIt:"חיפוש בגוגל",prep:"הכנה",atFair:"בתערוכה",kindLbl:"סוג",about2:"על החברה",exportNotes:"ייצוא רשומות",exportHint:"כל הרשומות שאת/ה רואה (שלך + של הצוות), עם קישורי תמונות, לקובץ - לסיכום עם קלוד",exported:"נשמר",rmHint:"✕ על תמונה מוחק אותה",removeQ:"להסיר מהצוות?",importPlan:"עדכון תוכנית (מנהל)",importHint:"קובץ JSON שקלוד הכין - פגישות, מציגים ותערוכות",chooseFile:"בחירת קובץ",imported:"עודכן",teamHint:"כל חברי הצוות רואים"},
 en:{app:"Klil Exhibitions",email:"Email address",sendCode:"Send me a code",code:"Code from the email",enter:"Sign in",codeSent:"We sent a 6-digit code to",back:"Back",notMember:"This address is not on the team list. Ask Roy to add you.",signOut:"Sign out",
  plan:"Plan",halls:"Halls",notes:"Notes",team:"Team",today:"Today",noMeet:"No meetings this day",notBooked:"Waiting for the company",booked:"Confirmed",attendees:"Attendees",where:"Where",brief:"Background",questions:"Questions",open:"Open",
- newNote:"+ Note",note:"Note",save:"Save",cancel:"Cancel",onlyMe:"Only me",teamVis:"Whole team",about:"Linked to",general:"General",photos:"Photos",del:"Delete",delQ:"Delete this note?",edit:"Edit",
+ newNote:"+ Note",note:"Note",save:"Save",cancel:"Cancel",onlyMe:"Only me",teamVis:"Whole team",about:"Linked to",general:"General",photos:"Photos",files:"Files",attachFile:"Attach file",fileHint:"PDF, Word, Excel or PowerPoint, up to 25MB. Same visibility as the note. AI summaries read them too.",fileBig:"The file is larger than 25MB",fileFail:"Could not open the file",del:"Delete",delQ:"Delete this note?",edit:"Edit",
  all:"All",mine:"Mine",teamNotes:"Team",noNotes:"No notes yet",search:"Search company, stand or hall",stands:"Stands",meetings:"Meetings",notesHere:"Notes here",addNoteHere:"+ Note here",
  offline:"Offline - notes are kept and sent when you're back online",pending:"Waiting to send",saved:"Saved",members:"Team members",addMember:"Add",name:"Name",lang:"Language",admin:"Admin",event:"Fair",il:"Israel",
  directory:"All exhibitors",known:"Exhibitors we know",people:"People",ask:"To ask",noRes:"Nothing found",loading:"Loading...",privateHint:"Only you can see it",remove:"Remove",subBtn:"Connect my meetings to my calendar",subTitle:"My meetings in my calendar",subWhat:"Connect once - from then on every meeting you are coming to appears in your calendar by itself, including time changes and cancellations. It shows as a separate calendar called Klil Fairs.",subIos:"Connect to iPhone Calendar",subIosHint:"The iPhone asks \"Subscribe to calendar?\" - Subscribe - Add. You can pick a colour.",subAnd1:"Copy the link (button below)",subAnd2:"Open Google Calendar in the browser - \"From URL\" (button below)",subAnd3:"Paste - \"Add calendar\". After a few minutes it also shows in the phone app",subCopy:"Copy link",subGoogle:"Open Google Calendar",subGood:"Good to know",subPt1:"Updates by itself: iPhone every 15-60 min, Google sometimes a few hours.",subPt2:"Edit meetings in the app. In the calendar they are read-only.",subPt3:"The link is personal - only your meetings. Do not share it.",subReset:"Create a new link (disconnects the old one)",subResetQ:"Create a new link? The current calendar connection will stop updating and you will need to connect again.",calIosWhy:"On iPhone a web app cannot add an event by itself - so it is 3 taps:",calCopied:"Meeting details copied",calStep1:"Tap \"Open Calendar\" - it opens on the meeting day",calStep2:"Tap + and paste into the title",calStep3:"Set the time (Munich time, or Israel time if you are still home) and tap \"Add\"",calOpen:"Open Calendar",munich:"Munich time",icsIosHint:"Meeting details copied. In Calendar: + then paste in the title, then save",icsAndroidHint:"File downloaded - open it from the notification and pick a calendar (with Google Calendar, add meetings one by one)",whoSees:"Who can see it",until:"until",sumDay:"AI summary of the day",sumDayTitle:"Summary",sumMeeting:"AI summary of the meeting",sumCompany:"AI summary of the company",sumMine:"AI summary of my notes",sumMineTitle:"Summary of my notes",sumWorking:"Summarizing... this takes a few seconds",sumBasis:"Based on {n} notes - yours and the team's. Others' private notes are never included. Check numbers against the notes.",sumNotReady:"Summaries are not switched on yet - coming soon",sumLimit:"You reached today's summary limit. Try again tomorrow.",sumFail:"The summary failed. Try again in a moment.",sumEmpty:"No notes to summarize here yet.",copy:"Copy",share:"Share",copied:"Copied",hallOne:"Hall",nextMeeting:"Your next meeting",nowMeeting:"On now",inMin:"in {n} min",inHours:"in {h} h {m} min",nowOn:"now",wantVisit:"Want to visit",visited:"Visited",wantShort:"To visit",doneShort:"Visited",myVisit:"My visit",visitHint:"Only you see this mark. Tap again to clear it.",wantList:"Marked to visit",doneList:"Visited",wantEmpty:"No companies marked to visit yet. Tap the star on a company card.",doneEmpty:"No companies marked as visited yet.",allHalls:"All",nsearchPh:"or search a company / stand (e.g. Schuco, B1.331)",mineTitle:"Personal backup",mineHint:"All the notes you wrote (private and team) with their photos, in one ZIP file - saved only on your side. Best done at the end of the fair.",mineBtn:"Download my notes and photos",notesWord:"notes",photosWord:"photos",sumTitle:"Daily summary to the team",sumHint:"Every fair night at 22:20 a day summary is written. Off - only you get it. On - it is also posted as a team note in the app, without your private notes.",sumOn:"Post to team",sumOff:"Only me",sumIsOn:"On - next summaries go to the team",sumIsOff:"Off - the summary goes only to you",sumConfirm:"From now on each new day summary will be posted to the whole team in the app. Continue?",goal:"Meeting goal",toAsk:"To ask",privOnlyYou:"Private background - only you",draftKept:"Draft kept - it will be here next time",draftRestored:"Your draft was restored",savePrivate:"Save privately",saveTeam:"Share with the team",fixEmail:"Fix email address",resend:"Resend code",waitResend:"Wait a few seconds before resending",codeResent:"New code sent",hallLegend:"Number = exhibitors we know · orange line = we have a meeting in the hall",showTeamMeetings:"Show {n} more team meetings this day",knownCount:"{n} known",addToCal:"Add to calendar",allToCal:"All my meetings to calendar",myPlan:"My plan",allMeetings:"All meetings",noMineDay:"No meetings for you this day",moreInAll:"more in \"All meetings\"",addMeeting:"My own meeting",editMeeting:"Edit meeting",ownMeeting:"Personal",going:"I'm coming",notGoing:"Not coming",myPart:"My attendance",meetState:"Meeting status",invRequired:"Please come",invShortReq:"Please come",invOptional:"Optional",invRequiredLong:"You are asked to come",invOptionalLong:"You are invited - optional",youComing:"Are you coming?",whoComing:"Coming",invites:"Invitations",invHint:"People not marked won't see this meeting in their plan (it still shows under \"All meetings\"). No emails are sent.",mTitle:"Meeting name",mTitleHint:"e.g. visit Schüco stand",mDay:"Day",mStart:"Start",mEnd:"End",needOnline:"Needs an internet connection",delMeetQ:"Delete this meeting?",website:"Website",googleIt:"Search Google",prep:"Prep",atFair:"At the fair",kindLbl:"Type",about2:"About",exportNotes:"Export notes",exportHint:"All notes you can see (yours + team), with photo links, to a file - for summaries with Claude",exported:"Saved",rmHint:"✕ on a photo removes it",removeQ:"Remove from the team?",importPlan:"Update plan (admin)",importHint:"JSON file prepared by Claude - meetings, exhibitors, fairs",chooseFile:"Choose file",imported:"Updated",teamHint:"Everyone on the team can see it"}};
@@ -140,7 +146,7 @@ setLang.init = () => {document.documentElement.lang=LANG;document.documentElemen
 setLang.init();
 
 /* ---------- state ---------- */
-const S = {user:null, me:null, members:[], events:[], ev:null, meetings:[], exhibitors:[], dir:null, notes:[], photos:[], urls:{}, tab:localStorage.getItem("kx-tab")||"plan", day:null, nf:"all", q:"", sheet:null, login:{step:"email",email:"",err:""}, online:navigator.onLine, pending:[], open:{}, attend:[], priv:{}, stack:[], visits:(()=>{try{return JSON.parse(localStorage.getItem("kx-visits")||"{}")}catch(e){return {}}})(), hf:"", ns:"", pf:localStorage.getItem("kx-pf")||"mine"};
+const S = {user:null, me:null, members:[], events:[], ev:null, meetings:[], exhibitors:[], dir:null, notes:[], photos:[], files:[], urls:{}, tab:localStorage.getItem("kx-tab")||"plan", day:null, nf:"all", q:"", sheet:null, login:{step:"email",email:"",err:""}, online:navigator.onLine, pending:[], open:{}, attend:[], priv:{}, stack:[], visits:(()=>{try{return JSON.parse(localStorage.getItem("kx-visits")||"{}")}catch(e){return {}}})(), hf:"", ns:"", pf:localStorage.getItem("kx-pf")||"mine"};
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $ = s => document.querySelector(s);
 function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
@@ -194,7 +200,7 @@ async function loadAll(){
     const e=await sb.from("events").select("*"); S.events=(e.data||[]).map(r=>({id:r.id,...r.data}));
     const evId=localStorage.getItem("kx-ev"); S.ev=S.events.find(x=>x.id===evId)||pickEvent();
     await loadEvent();
-    cacheSet("kx-cache",{email,data:{members:S.members,me:S.me,events:S.events,ev:S.ev,meetings:S.meetings,exhibitors:S.exhibitors,notes:S.notes,photos:S.photos}});
+    cacheSet("kx-cache",{email,data:{members:S.members,me:S.me,events:S.events,ev:S.ev,meetings:S.meetings,exhibitors:S.exhibitors,notes:S.notes,photos:S.photos,files:S.files}});
   }catch(err){ if(!cached) {S.loadErr=String(err.message||err);} }
   S.pending=await OB.all();
   render(); flush();
@@ -214,6 +220,7 @@ async function loadEvent(){
   if(S.me&&S.me.role==="admin"){ const pv=await sb.from("private_info").select("id,data"); if(!pv.error) S.priv=Object.fromEntries((pv.data||[]).map(r=>[r.id,r.data])); }
   S.exhibitors=(ex.data||[]).map(r=>({id:r.id,...r.data}));
   S.notes=nt.data||[]; S.photos=ph.data||[];
+  { const fl=await sb.from("files").select("*").eq("event_id",id).order("created_at",{ascending:true}); if(!fl.error) S.files=fl.data||[]; }
   if(!S.day){const now=new Date().toISOString().slice(0,10);const d=(S.ev.days||[]).find(d=>d.date===now);S.day=(d||(S.ev.days||[])[0]||{}).date;}
   loadDir();
   setTimeout(loadDesc,3000); // fetch descriptions in the background once, so they also work offline
@@ -236,6 +243,7 @@ async function refreshNotes(){
   if(!S.ev) return;
   const [nt,ph]=await Promise.all([sb.from("notes").select("*").eq("event_id",S.ev.id).order("created_at",{ascending:false}),sb.from("photos").select("*").eq("event_id",S.ev.id).order("created_at",{ascending:true})]);
   if(!nt.error) S.notes=nt.data||[]; if(!ph.error) S.photos=ph.data||[];
+  { const fl=await sb.from("files").select("*").eq("event_id",S.ev.id).order("created_at",{ascending:true}); if(!fl.error) S.files=fl.data||[]; }
   S.pending=await OB.all(); render();
 }
 function applyUrls(){document.querySelectorAll("img[data-p]").forEach(i=>{const u=S.urls[i.dataset.p]; if(u&&i.getAttribute("src")!==u) i.src=u;});}
@@ -245,6 +253,20 @@ async function signedUrls(paths){
   const {data}=await sb.storage.from("photos").createSignedUrls(need,3600*12);
   (data||[]).forEach(d=>{if(d.signedUrl) S.urls[d.path]=d.signedUrl;});
   applyUrls();
+}
+
+/* ---------- attached files (PDF / Word / Excel / PowerPoint) ---------- */
+const FILE_ACCEPT=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,application/pdf";
+const FILE_MAX=25*1024*1024;
+function fileIcon(name){const e=((name||"").split(".").pop()||"").toLowerCase(); return e==="pdf"?"PDF":/^docx?$/.test(e)?"W":/^xlsx?$/.test(e)?"X":/^pptx?$/.test(e)?"P":"F";}
+function fmtSize(b){ if(!b) return ""; return b<1048576?Math.max(1,Math.round(b/1024))+" KB":(b/1048576).toFixed(1)+" MB"; }
+function fileChip(f,rm){ return `<span class="fchip"><button class="fopen" ${f.path?`data-fopen="${esc(f.path)}"`:""}><span class="fi">${fileIcon(f.name)}</span><bdi>${esc(f.name)}</bdi> <span class="m">${fmtSize(f.size)}</span></button>${rm||""}</span>`; }
+async function openFile(path){
+  if(!S.online){toast(t("needOnline"));return;}
+  const w=window.open("about:blank","_blank");
+  const {data,error}=await sb.storage.from("files").createSignedUrl(path,3600);
+  if(error||!data){ if(w) w.close(); toast(t("fileFail")); return; }
+  if(w) w.location.href=data.signedUrl; else location.href=data.signedUrl;
 }
 
 /* ---------- saving notes (online or queued) ---------- */
@@ -260,7 +282,7 @@ async function shrink(file){
 }
 async function saveNote(d){
   // d: {id?, body, visibility, meeting_id, exhibitor_id, stand, newPhotos:[Blob], removePhotos:[path]}
-  const item={id:d.id||uuid(), isNew:!d.id, note:{event_id:S.ev.id, meeting_id:d.meeting_id||null, exhibitor_id:d.exhibitor_id||null, body:d.body, visibility:d.visibility, kind:d.kind==="prep"?"prep":"fair"}, photos:d.newPhotos||[], remove:d.removePhotos||[], ts:Date.now()};
+  const item={id:d.id||uuid(), isNew:!d.id, note:{event_id:S.ev.id, meeting_id:d.meeting_id||null, exhibitor_id:d.exhibitor_id||null, body:d.body, visibility:d.visibility, kind:d.kind==="prep"?"prep":"fair"}, photos:d.newPhotos||[], remove:d.removePhotos||[], files:d.newFiles||[], removeFiles:d.removeFiles||[], ts:Date.now()};
   await OB.put(item); S.pending=await OB.all(); render(); flush();
 }
 let flushing=false;
@@ -278,6 +300,14 @@ async function flush(){
       }
       if(!it.isNew){ await sb.from("photos").update({visibility:n.visibility,meeting_id:n.meeting_id,exhibitor_id:n.exhibitor_id}).eq("note_id",it.id); }
       for(const p of it.remove){ await sb.from("photos").delete().eq("path",p); await sb.storage.from("photos").remove([p]); }
+      for(const f of (it.files||[])){
+        const ext=((f.name||"").match(/\.([A-Za-z0-9]{1,5})$/)||[,"bin"])[1].toLowerCase();
+        const path=S.user.id+"/"+uuid()+"."+ext;
+        const up=await sb.storage.from("files").upload(path,f.blob,{contentType:f.type||"application/octet-stream"}); if(up.error) throw up.error;
+        const r=await sb.from("files").insert({path,note_id:it.id,event_id:n.event_id,meeting_id:n.meeting_id,exhibitor_id:n.exhibitor_id,name:f.name,mime:f.type||null,size:f.size||null,visibility:n.visibility,owner:S.user.id}); if(r.error) throw r.error;
+      }
+      if(!it.isNew){ await sb.from("files").update({visibility:n.visibility,meeting_id:n.meeting_id,exhibitor_id:n.exhibitor_id}).eq("note_id",it.id); }
+      for(const p of (it.removeFiles||[])){ await sb.from("files").delete().eq("path",p); await sb.storage.from("files").remove([p]); }
       await OB.del(it.id);
     }
     await refreshNotes();
@@ -288,6 +318,8 @@ async function deleteNote(id){
   if(!confirm(t("delQ"))) return;
   const ps=S.photos.filter(p=>p.note_id===id).map(p=>p.path);
   if(ps.length){ await sb.from("photos").delete().eq("note_id",id); await sb.storage.from("photos").remove(ps); }
+  const fs=(S.files||[]).filter(f=>f.note_id===id).map(f=>f.path);
+  if(fs.length){ await sb.from("files").delete().eq("note_id",id); await sb.storage.from("files").remove(fs); }
   const r=await sb.from("notes").delete().eq("id",id); if(r.error){toast(r.error.message);return;}
   S.sheet=null; await refreshNotes();
 }
@@ -326,6 +358,7 @@ async function downloadMine(){
   try{
     const nt=await sb.from("notes").select("*").eq("author",S.user.id).order("created_at"); if(nt.error) throw nt.error;
     const ids=(nt.data||[]).map(n=>n.id); const ph=ids.length?await sb.from("photos").select("*").in("note_id",ids):{data:[]}; if(ph.error) throw ph.error;
+    const fl=ids.length?await sb.from("files").select("*").in("note_id",ids):{data:[]}; let fk=0;
     const evs=Object.fromEntries(S.events.map(e=>[e.id,e])); const files=[]; const enc=new TextEncoder(); let html=[];
     const loc=iso=>new Date(iso).toLocaleString(LANG==="he"?"he-IL":"en-GB",{timeZone:"Europe/Berlin",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
     let k=0;
@@ -333,7 +366,9 @@ async function downloadMine(){
       const m=n.meeting_id&&S.meetings.find(x=>x.id===n.meeting_id), x=n.exhibitor_id&&standItems().find(e=>idsOf(e).includes(n.exhibitor_id));
       const imgs=[];
       for(const p of (ph.data||[]).filter(p=>p.note_id===n.id)){ const dl=await sb.storage.from("photos").download(p.path); if(dl.error||!dl.data) continue; k++; const nm=`photos/${String(k).padStart(3,"0")}_${(m&&m.title||x&&x.name||"note").replace(/[^\w\u0590-\u05FF -]+/g,"").slice(0,40)}.jpg`; files.push({name:nm,data:new Uint8Array(await dl.data.arrayBuffer())}); imgs.push(nm); if(out) out.textContent=t("loading")+" "+k; }
-      html.push(`<section><h3>${esc(loc(n.created_at))} - ${esc(m?m.title:x?x.name:t("general"))}</h3><p class="m">${esc((evs[n.event_id]||{}).name||"")} · ${n.visibility==="team"?t("teamVis"):t("onlyMe")}${n.kind==="prep"?" · "+t("prep"):""}</p><div class="b" dir="auto">${esc(n.body||"")}</div>${imgs.map(i=>`<a href="${i}"><img src="${i}"></a>`).join("")}</section>`);
+      const docs=[];
+      for(const f of (fl.data||[]).filter(f=>f.note_id===n.id)){ const dl=await sb.storage.from("files").download(f.path); if(dl.error||!dl.data) continue; fk++; const nm=`files/${String(fk).padStart(3,"0")}_${(f.name||"file").replace(/[^\w\u0590-\u05FF .-]+/g,"").slice(-60)}`; files.push({name:nm,data:new Uint8Array(await dl.data.arrayBuffer())}); docs.push(nm); }
+      html.push(`<section><h3>${esc(loc(n.created_at))} - ${esc(m?m.title:x?x.name:t("general"))}</h3><p class="m">${esc((evs[n.event_id]||{}).name||"")} · ${n.visibility==="team"?t("teamVis"):t("onlyMe")}${n.kind==="prep"?" · "+t("prep"):""}</p><div class="b" dir="auto">${esc(n.body||"")}</div>${imgs.map(i=>`<a href="${i}"><img src="${i}"></a>`).join("")}${docs.map(d=>`<p>📎 <a href="${d}">${esc(d.slice(10))}</a></p>`).join("")}</section>`);
     }
     const page=`<!doctype html><html lang="${LANG}" dir="${LANG==="he"?"rtl":"ltr"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Klil Exhibitions - ${esc(S.me.name||S.user.email)}</title><style>body{font-family:Arial,sans-serif;max-width:760px;margin:auto;padding:16px;color:#0E2546}h1{font-size:20px}h3{margin:18px 0 2px;font-size:16px}.m{color:#667;margin:0 0 6px;font-size:13px}.b{white-space:pre-wrap}img{max-width:100%;border-radius:8px;margin:6px 0;display:block}section{border-bottom:1px solid #dde;padding-bottom:12px}</style><h1>Klil Exhibitions - ${esc(S.me.name||S.user.email)}</h1><p class="m">${esc(loc(new Date().toISOString()))} · ${(nt.data||[]).length} ${t("notesWord")} · ${k} ${t("photosWord")}</p>${html.join("")}</html>`;
     files.unshift({name:"notes.html",data:enc.encode(page)});
@@ -341,7 +376,7 @@ async function downloadMine(){
     const file=new File([blob],fname,{type:"application/zip"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:fname}); }catch(e){} }
     else { const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fname; document.body.appendChild(a); a.click(); a.remove(); }
-    if(out) out.textContent=`✓ ${(nt.data||[]).length} ${t("notesWord")} · ${k} ${t("photosWord")}`;
+    if(out) out.textContent=`✓ ${(nt.data||[]).length} ${t("notesWord")} · ${k} ${t("photosWord")}${fk?` · ${fk} ${t("files")}`:""}`;
   }catch(e){ if(out) out.textContent=String(e.message||e); }
 }
 async function exportNotes(){
@@ -640,6 +675,7 @@ function noteCard(n){
   <div class="m">${esc(linkLabel(n))}</div>
   <div class="note-body">${esc(n.body)}</div>
   ${ph.length||(pend&&pend.photos.length)?`<div class="thumbs">${ph.map(p=>`<img data-p="${esc(p.path)}" data-view="${esc(p.path)}" alt="">`).join("")}${pend?pend.photos.map(()=>`<span class="add">⏳</span>`).join(""):""}</div>`:""}
+  ${(()=>{const fl=(S.files||[]).filter(f=>f.note_id===n.id), pf=pend?(pend.files||[]):[]; return fl.length||pf.length?`<div class="flist">${fl.map(f=>fileChip(f)).join("")}${pf.map(f=>fileChip({name:"⏳ "+f.name,size:f.size})).join("")}</div>`:"";})()}
   ${mine&&!n._pending?`<div class="nact"><button class="chip" data-editnote="${esc(n.id)}">${I("edit")} ${t("edit")}</button><button class="chip" data-delnote="${esc(n.id)}">${I("trash")} ${t("del")}</button></div>`:""}</div>`;
 }
 function vNotes(){
@@ -658,7 +694,7 @@ function vTeam(){
   <div class="lbl">${t("sumTitle")}</div><p class="m">${t("sumHint")}</p><div class="seg"><button class="${S.sumOn===true?"on":""}" data-a="sumrel" data-v="1">${I("users")} ${t("sumOn")}</button><button class="${S.sumOn===false?"on":""}" data-a="sumrel" data-v="0">${I("lock")} ${t("sumOff")}</button></div><div class="m" id="sumres">${S.sumOn===undefined?t("loading"):S.sumOn?t("sumIsOn"):t("sumIsOff")}</div>
   <div class="lbl">${t("exportNotes")}</div><p class="m">${t("exportHint")}</p><button class="btn ghost" data-a="exportnotes">${I("down")} ${t("exportNotes")}</button><div id="expres" class="m"></div><div class="lbl">${t("importPlan")}</div><p class="m">${t("importHint")}</p><label class="btn ghost">${t("chooseFile")}<input type="file" accept=".json,application/json" hidden id="impfile"></label><div id="impres" class="m"></div>`:""}
   <p></p><div class="lbl">${t("lang")}</div><div class="seg"><button class="${LANG==="he"?"on":""}" data-setlang="he">עברית</button><button class="${LANG==="en"?"on":""}" data-setlang="en">English</button></div>
-  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button><p class="m" style="margin-top:18px">v23</p>`;
+  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button><p class="m" style="margin-top:18px">v24</p>`;
 }
 function vSheet(){
   if(S.sheet&&S.sheet.type==="calsub"){ const sh=S.sheet; const https="https:"+(sh.url||""), webcal="webcal:"+(sh.url||"");
@@ -750,6 +786,7 @@ function vSheet(){
     <input type="search" id="nsearch" placeholder="${t("nsearchPh")}" value="${esc(S.ns)}" style="margin-top:6px"><div id="nsres">${nsResults()}</div>
     <div class="lbl">${t("note")}</div><textarea id="nbody" dir="auto" placeholder="...">${esc(d.body||"")}</textarea>
     <div class="lbl">${t("photos")}${d.id?` <span style="text-transform:none;font-weight:400">- ${t("rmHint")}</span>`:""}</div><div class="thumbs">${existing.map(p=>`<span class="ph"><img data-p="${esc(p.path)}" alt=""><button data-rmold="${esc(p.path)}">✕</button></span>`).join("")}${(d.newPhotos||[]).map((b,i)=>`<span class="ph"><img src="${URL.createObjectURL(b)}" alt=""><button data-rmnew="${i}">✕</button></span>`).join("")}<label class="add">+<input type="file" accept="image/*" multiple hidden id="nfile"></label></div>
+    <div class="lbl">${t("files")}</div><div class="flist">${(d.id?(S.files||[]).filter(f=>f.note_id===d.id&&!(d.removeFiles||[]).includes(f.path)):[]).map(f=>fileChip(f,`<button class="frm" data-rmfold="${esc(f.path)}" aria-label="remove">✕</button>`)).join("")}${(d.newFiles||[]).map((f,i)=>fileChip({name:f.name,size:f.size},`<button class="frm" data-rmfnew="${i}" aria-label="remove">✕</button>`)).join("")}<label class="chip fadd">📎 ${t("attachFile")}<input type="file" accept="${FILE_ACCEPT}" multiple hidden id="ffile"></label></div><p class="m" style="margin-top:4px">${t("fileHint")}</p>
     <div class="lbl">${t("kindLbl")}</div><div class="seg"><button class="${d.kind==="prep"?"on":""}" data-kind="prep">${I("compass")} ${t("prep")}</button><button class="${d.kind!=="prep"?"on":""}" data-kind="fair">${I("hall")} ${t("atFair")}</button></div>
     <div class="lbl">${t("whoSees")}</div>
     <div class="seg"><button class="${d.visibility!=="team"?"on":""}" data-vis="private">${I("lock")} ${t("onlyMe")}</button><button class="${d.visibility==="team"?"on":""}" data-vis="team">${I("users")} ${t("teamVis")}</button></div>
@@ -764,16 +801,16 @@ function nsResults(){ const q=norm(S.ns); if(q.length<2) return ""; const items=
 function defaultKind(){const days=(S.ev&&S.ev.days)||[]; const first=days.length?days[0].date:""; return first&&new Date().toISOString().slice(0,10)<first?"prep":"fair";}
 function openNote(d){
   S.ns="";
-  let base={visibility:"private",kind:defaultKind(),newPhotos:[],removePhotos:[],...d};
-  if(!d.id){ const dr=cacheGet("kx-draft"); if(dr&&dr.body&&(!d.meeting_id&&!d.exhibitor_id||dr.meeting_id===d.meeting_id&&dr.exhibitor_id===d.exhibitor_id)){ base={...base,...dr,newPhotos:S.draftPhotos||[],removePhotos:[]}; S.draftRestored=true; } }
+  let base={visibility:"private",kind:defaultKind(),newPhotos:[],removePhotos:[],newFiles:[],removeFiles:[],...d};
+  if(!d.id){ const dr=cacheGet("kx-draft"); if(dr&&dr.body&&(!d.meeting_id&&!d.exhibitor_id||dr.meeting_id===d.meeting_id&&dr.exhibitor_id===d.exhibitor_id)){ base={...base,...dr,newPhotos:S.draftPhotos||[],removePhotos:[],newFiles:S.draftFiles||[],removeFiles:[]}; S.draftRestored=true; } }
   S.sheet={type:"note",d:base}; render(); }
-function saveDraft(){ if(!S.sheet||S.sheet.type!=="note"||S.sheet.d.id) return; readNoteForm(); const {newPhotos,removePhotos,...rest}=S.sheet.d; S.draftPhotos=newPhotos; if((rest.body||"").trim()||newPhotos.length) cacheSet("kx-draft",rest); else localStorage.removeItem("kx-draft"); }
+function saveDraft(){ if(!S.sheet||S.sheet.type!=="note"||S.sheet.d.id) return; readNoteForm(); const {newPhotos,removePhotos,newFiles,removeFiles,...rest}=S.sheet.d; S.draftPhotos=newPhotos; S.draftFiles=newFiles; if((rest.body||"").trim()||newPhotos.length) cacheSet("kx-draft",rest); else localStorage.removeItem("kx-draft"); }
 function readNoteForm(){ const d=S.sheet.d; const b=$("#nbody"); if(b) d.body=b.value; const l=$("#nlink"); if(l){const v=l.value; d.meeting_id=v.startsWith("m:")?v.slice(2):null; d.exhibitor_id=v.startsWith("x:")?v.slice(2):(v.startsWith("m:")?null:(v?d.exhibitor_id:null)); if(!v){d.meeting_id=null;d.exhibitor_id=null;}} }
 
 setInterval(()=>{ if(S.me&&S.tab==="plan"&&!S.sheet&&!document.querySelector("input:focus,textarea:focus")) render(); },60000);
 /* ---------- events ---------- */
 document.addEventListener("click",async e=>{
-  const el=e.target.closest("[data-a],[data-tab],[data-day],[data-meet],[data-ex],[data-hall],[data-nf],[data-vis],[data-editnote],[data-view],[data-rmnew],[data-rmold],[data-setlang],[data-rmmember],[data-delnote],[data-kind],[data-pf],[data-going],[data-inv],[data-mvis],[data-visit],[data-hf],[data-pick]");
+  const el=e.target.closest("[data-a],[data-tab],[data-day],[data-meet],[data-ex],[data-hall],[data-nf],[data-vis],[data-editnote],[data-view],[data-rmnew],[data-rmold],[data-setlang],[data-rmmember],[data-delnote],[data-kind],[data-pf],[data-going],[data-inv],[data-mvis],[data-visit],[data-hf],[data-pick],[data-fopen],[data-rmfold],[data-rmfnew]");
   if(!el) return;
   const a=el.dataset.a;
   if(a==="closebg"&&e.target!==el) return;
@@ -798,6 +835,9 @@ document.addEventListener("click",async e=>{
   if(el.dataset.editnote){const n=S.notes.find(x=>x.id===el.dataset.editnote); if(n) openNote({id:n.id,body:n.body,visibility:n.visibility,kind:n.kind||"fair",meeting_id:n.meeting_id,exhibitor_id:n.exhibitor_id}); return;}
   if(el.dataset.view){e.stopPropagation();const u=S.urls[el.dataset.view]; if(u){const v=document.createElement("div");v.className="viewer";v.innerHTML=`<img src="${u}" alt=""><button class="x">✕</button>`;v.onclick=()=>v.remove();document.body.appendChild(v);} return;}
   if(el.dataset.rmnew){readNoteForm();S.sheet.d.newPhotos.splice(+el.dataset.rmnew,1);render();return;}
+  if(el.dataset.fopen){e.stopPropagation(); openFile(el.dataset.fopen); return;}
+  if(el.dataset.rmfold){readNoteForm();S.sheet.d.removeFiles.push(el.dataset.rmfold);render();return;}
+  if(el.dataset.rmfnew){readNoteForm();S.sheet.d.newFiles.splice(+el.dataset.rmfnew,1);render();return;}
   if(el.dataset.rmold){readNoteForm();S.sheet.d.removePhotos.push(el.dataset.rmold);render();return;}
   switch(a){
     case "lang": setLang(LANG==="he"?"en":"he"); break;
@@ -851,6 +891,7 @@ document.addEventListener("change",async e=>{
     }
     out.textContent=t("imported")+" - "+res.join(", "); localStorage.removeItem("kx-cache"); await loadAll();
   }catch(err){out.textContent=String(err.message||err);} return;}
+  if(e.target.id==="ffile"){readNoteForm(); for(const f of e.target.files){ if(f.size>FILE_MAX){toast(t("fileBig"));continue;} S.sheet.d.newFiles.push({name:f.name,type:f.type,size:f.size,blob:f}); } render();}
   if(e.target.id==="nfile"){readNoteForm(); for(const f of e.target.files){S.sheet.d.newPhotos.push(await shrink(f));} render();}
 });
 document.addEventListener("input",e=>{if(e.target.id==="nbody"){saveDraft();return;} if(e.target.id==="nsearch"){S.ns=e.target.value; const r=$("#nsres"); if(r) r.innerHTML=nsResults(); return;} if(e.target.id==="q"){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$("#q");q.focus();try{q.setSelectionRange(pos,pos);}catch(_){}}});
