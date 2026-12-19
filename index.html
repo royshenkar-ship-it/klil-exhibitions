@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#002447">
+<meta name="theme-color" content="#0E2546">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Klil Fairs">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <title>Klil Exhibitions</title>
 <style>
-:root{--bg:#EEF2F4;--card:#fff;--ink:#0D1C2C;--mute:#5B6B7A;--line:#D6DEE4;--navy:#002447;--orange:#EA8E56;--teal:#0B7A72;--soft:#E2EAF0;--warn:#B4561C;--r:12px}
+:root{--bg:#EEF2F4;--card:#fff;--ink:#0D1C2C;--mute:#5B6B7A;--line:#D6DEE4;--navy:#0E2546;--orange:#F58344;--teal:#0B7A72;--soft:#E2EAF0;--warn:#B4561C;--r:12px}
 @media (prefers-color-scheme:dark){:root{--bg:#0B1622;--card:#13212F;--ink:#E8EEF3;--mute:#93A4B3;--line:#24384A;--navy:#BDCCD4;--soft:#1B2D3E;--teal:#3FB8AC}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;-webkit-text-size-adjust:100%}
@@ -23,7 +23,7 @@ header img{height:28px}
 .ht small{display:block;color:var(--orange);font-size:12px;font-weight:600;letter-spacing:.04em}
 .ht b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;font-size:14px;cursor:pointer}
-main{padding:12px 16px calc(84px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+main{padding:12px 16px calc(150px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
 nav{position:fixed;bottom:0;inset-inline:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;border:0;background:none;padding:10px 0 12px;font-size:13px;color:var(--mute);cursor:pointer;border-top:3px solid transparent}
 nav button.on{color:var(--ink);font-weight:600;border-top-color:var(--orange)}
@@ -43,8 +43,9 @@ h2{font-size:18px;margin:16px 0 8px}
 .badge.team{background:#DDF1EE;color:#0B5F58}
 @media (prefers-color-scheme:dark){.badge.team{background:#123B37;color:#9BE0D8}}
 .days{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}
-.days button{flex:none}
+.days button{flex:1 0 auto;padding:6px 10px}
 .chip.on{background:var(--navy);color:var(--card);border-color:var(--navy)}
+@media (prefers-color-scheme:dark){.chip.on,.seg button.on{background:var(--orange)!important;color:#1A1208!important;border-color:var(--orange)!important}}
 .btn{border:0;border-radius:10px;padding:11px 16px;background:var(--navy);color:#fff;font-weight:600;cursor:pointer}
 @media (prefers-color-scheme:dark){.btn{background:var(--orange);color:#1A1208}}
 .btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
@@ -69,7 +70,7 @@ textarea{min-height:140px;resize:vertical}
 .thumbs .add{width:84px;height:84px;border:1px dashed var(--mute);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--mute);cursor:pointer}
 .ph{position:relative}
 .ph button{position:absolute;top:-6px;inset-inline-end:-6px;border:0;border-radius:999px;width:22px;height:22px;background:var(--ink);color:var(--bg);font-size:12px;cursor:pointer}
-.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-bottom:6px;direction:ltr}
 .hgrid button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 0;cursor:pointer;font-weight:600}
 .hgrid button.mine{border-bottom:3px solid var(--orange)}
 .hgrid button small{display:block;font-weight:400;color:var(--mute);font-size:11px}
@@ -321,6 +322,8 @@ function md(s){
 }
 const hallOf = s => { s=String(s||"").toUpperCase().trim(); const m=s.match(/^([A-Z]\d)\./)||s.match(/^(\d+A?)(?=[A-Z]\d)/)||s.match(/^([A-Z]\d)/); return m?m[1]:""; };
 const memberName = email => { const m=S.members.find(x=>x.email.toLowerCase()===String(email||"").toLowerCase()); return m?(m.name||m.email):(email||""); };
+function chipDay(date){ try{const d=new Date(date+"T12:00:00Z"); const he=["א׳","ב׳","ג׳","ד׳","ה׳","ו׳","ש׳"], en=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]; return (LANG==="he"?he:en)[d.getUTCDay()]+" "+d.getUTCDate()+"."+(d.getUTCMonth()+1);}catch(e){return date;} }
+function fmtDay(date){ if(!date) return ""; try{const d=new Date(date+"T12:00:00Z"); return d.toLocaleDateString(LANG==="he"?"he-IL":"en-GB",{weekday:"short",day:"numeric",month:"numeric",timeZone:"UTC"});}catch(e){return date;} }
 function fmtTime(iso){try{return new Date(iso).toLocaleString(LANG==="he"?"he-IL":"en-GB",{weekday:"short",hour:"2-digit",minute:"2-digit"});}catch(e){return iso;}}
 function linkLabel(n){
   if(n.meeting_id){const m=S.meetings.find(x=>x.id===n.meeting_id); if(m) return m.title+(m.stand?" · "+m.stand:"");}
@@ -360,8 +363,8 @@ function vPlan(){
   const days=(S.ev&&S.ev.days)||[];
   const evs=S.events.length>1?`<select data-a="ev" aria-label="${t("event")}">${S.events.map(e=>`<option value="${esc(e.id)}" ${S.ev&&e.id===S.ev.id?"selected":""}>${esc(e.name)}</option>`).join("")}</select>`:"";
   const ms=S.meetings.filter(m=>m.date===S.day);
-  return `${evs}<div class="days">${days.map(d=>`<button class="chip ${d.date===S.day?"on":""}" data-day="${d.date}">${esc(d.label||d.date)}</button>`).join("")}</div>
-  ${ms.length?ms.map(m=>{const nn=allNotes().filter(n=>n.meeting_id===m.id).length;return `<div class="card tap" data-meet="${esc(m.id)}"><div class="row"><span class="t">${esc(m.start||"")}</span><div style="flex:1"><b>${esc(m.title)}</b>${m.status==="notbooked"?`<span class="badge nb">${t("notBooked")}</span>`:""}${nn?`<span class="badge">📝 ${nn}</span>`:""}<div class="m">${esc(m.stand||m.where||"")}${m.end?" · "+esc(m.start)+"-"+esc(m.end):""}${ilTime(m.date,m.start)?` · ${t("il")} ${ilTime(m.date,m.start)}`:""}</div>${m.attendees?`<div class="m">${esc(m.attendees)}</div>`:""}</div></div></div>`}).join(""):`<div class="empty">${t("noMeet")}</div>`}`;
+  return `<div class="days">${days.map(d=>`<button class="chip ${d.date===S.day?"on":""}" data-day="${d.date}">${esc(chipDay(d.date))}</button>`).join("")}</div>
+  ${ms.length?ms.map(m=>{const nn=allNotes().filter(n=>n.meeting_id===m.id).length;return `<div class="card tap" data-meet="${esc(m.id)}"><div class="row"><span class="t">${esc(m.start||"")}</span><div style="flex:1"><b><bdi>${esc(m.title)}</bdi></b>${m.status==="notbooked"?`<span class="badge nb">${t("notBooked")}</span>`:""}${nn?`<span class="badge">📝 ${nn}</span>`:""}<div class="m">${esc(m.stand||m.where||"")}${m.end?" · "+esc(m.start)+"-"+esc(m.end):""}${ilTime(m.date,m.start)?` · ${t("il")} ${ilTime(m.date,m.start)}`:""}</div>${m.attendees?`<div class="m">${esc(m.attendees)}</div>`:""}</div></div></div>`}).join(""):`<div class="empty">${t("noMeet")}</div>`}`;
 }
 function standItems(){
   const byKey={};
@@ -384,13 +387,14 @@ function vHalls(){
     list=`<div class="lbl">${t("known")} (${ks.length})</div>`+ks.map(rowEx).join("");
   }
   return `<input type="search" id="q" placeholder="${t("search")}" value="${esc(S.q)}">
-  ${q?"":`<div class="lbl">${t("halls")}</div><div class="hgrid">${halls.map(h=>{const n=S.exhibitors.filter(x=>hallOf(x.stand)===h).length;return `<button class="${mineH.has(h)?"mine":""}" data-hall="${esc(h)}">${esc(h)}<small>${n||""}</small></button>`}).join("")}</div>`}
+  ${q?"":`<div class="lbl">${t("halls")}</div>${hallRows(halls).map(row=>`<div class="hgrid">${row.map(h=>{const n=S.exhibitors.filter(x=>hallOf(x.stand)===h).length;return `<button class="${mineH.has(h)?"mine":""}" data-hall="${esc(h)}">${esc(h)}<small>${n||"&nbsp;"}</small></button>`}).join("")}</div>`).join("")}`}
   ${list}`;
 }
+function hallRows(halls){ const byL={}; halls.forEach(h=>{const k=/^[A-Z]/.test(h)?h[0]:"#"; (byL[k]=byL[k]||[]).push(h);}); const keys=Object.keys(byL).sort((a,b)=>a==="#"?1:b==="#"?-1:b.localeCompare(a)); return keys.map(k=>byL[k].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))); }
 function rowEx(x){
   const nn=allNotes().filter(n=>n.exhibitor_id===x.id).length;
   const meet=S.meetings.find(m=>m.exhibitor===x.id);
-  return `<div class="card tap" data-ex="${esc(x.id)}"><div class="row"><span class="t" dir="ltr">${esc(x.stand||"")}</span><div style="flex:1"><b>${esc(x.name)}</b>${meet?`<span class="badge">${esc(meet.start)}</span>`:""}${nn?`<span class="badge">📝 ${nn}</span>`:""}${x.country?`<div class="m">${esc(x.country)}</div>`:""}</div></div></div>`;
+  return `<div class="card tap" data-ex="${esc(x.id)}"><div class="row"><span class="t" dir="ltr">${esc(x.stand||"")}</span><div style="flex:1"><b><bdi>${esc(x.name)}</bdi></b>${meet?`<span class="badge">${esc(meet.start)}</span>`:""}${nn?`<span class="badge">📝 ${nn}</span>`:""}${x.country?`<div class="m">${esc(x.country)}</div>`:""}</div></div></div>`;
 }
 function noteCard(n){
   const mine=n.author===S.user.id, ph=S.photos.filter(p=>p.note_id===n.id);
@@ -421,8 +425,8 @@ function vSheet(){
   if(sh.type==="meet"){
     const m=S.meetings.find(x=>x.id===sh.id); if(!m) return "";
     const ns=allNotes().filter(n=>n.meeting_id===m.id).sort((a,b)=>(a.kind==="prep"?0:1)-(b.kind==="prep"?0:1));
-    return `<div class="sh"><b>${esc(m.title)}</b><button class="x" data-a="close">✕</button></div>
-    <div class="m">${esc(m.date)} · ${esc(m.start)}${m.end?"-"+esc(m.end):""}${ilTime(m.date,m.start)?` (${t("il")} ${ilTime(m.date,m.start)})`:""} ${m.status==="notbooked"?`<span class="badge nb">${t("notBooked")}</span>`:`<span class="badge">${t("booked")}</span>`}</div>
+    return `<div class="sh"><b><bdi>${esc(m.title)}</bdi></b><button class="x" data-a="close">✕</button></div>
+    <div class="m">${esc(fmtDay(m.date))} · ${esc(m.start)}${m.end?"-"+esc(m.end):""}${ilTime(m.date,m.start)?` (${t("il")} ${ilTime(m.date,m.start)})`:""} ${m.status==="notbooked"?`<span class="badge nb">${t("notBooked")}</span>`:`<span class="badge">${t("booked")}</span>`}</div>
     ${m.where||m.stand?`<div class="lbl">${t("where")}</div><div dir="auto" style="text-align:start">${esc(m.where||m.stand)}</div>`:""}
     ${m.attendees?`<div class="lbl">${t("attendees")}</div><div dir="auto" style="text-align:start">${esc(m.attendees)}</div>`:""}
     ${m.openItem?`<div class="lbl">${t("open")}</div><div dir="auto" style="text-align:start">${esc(m.openItem)}</div>`:""}
@@ -435,13 +439,13 @@ function vSheet(){
     const x=standItems().find(e=>e.id===sh.id)||{id:sh.id,name:sh.id};
     const ms=S.meetings.filter(m=>m.exhibitor===x.id||(x.stand&&m.stand===x.stand));
     const ns=allNotes().filter(n=>n.exhibitor_id===x.id||ms.some(m=>m.id===n.meeting_id)).sort((a,b)=>(a.kind==="prep"?0:1)-(b.kind==="prep"?0:1));
-    return `<div class="sh"><b>${esc(x.name)}</b><button class="x" data-a="close">✕</button></div>
+    return `<div class="sh"><b><bdi>${esc(x.name)}</bdi></b><button class="x" data-a="close">✕</button></div>
     <div class="m" dir="ltr" style="text-align:start">${esc(x.stand||"")}${x.country?" · "+esc(x.country):""}</div>
     <div class="nact">${webOf(x)?`<a class="chip" href="${esc(/^http/.test(webOf(x))?webOf(x):"https://"+webOf(x))}" target="_blank" rel="noopener">🌐 ${t("website")}</a>`:`<a class="chip" href="https://www.google.com/search?q=${encodeURIComponent((x.name||"")+" "+(x.country||""))}" target="_blank" rel="noopener">🔎 ${t("googleIt")}</a>`}</div>
     ${descOf(x)?`<div class="lbl">${t("about2")}</div><div class="desc ${S.open["d:"+x.id]?"":"clamp4"}" dir="ltr" data-a="expanddesc" data-x="${esc(x.id)}">${esc(descOf(x))}</div>`:""}
     ${x.people?`<div class="lbl">${t("people")}</div><div dir="auto" style="text-align:start">${esc(x.people)}</div>`:""}
     ${x.ask?`<div class="lbl">${t("ask")}</div><div dir="auto" style="text-align:start">${esc(x.ask)}</div>`:""}
-    ${ms.length?`<div class="lbl">${t("meetings")}</div>${ms.map(m=>`<div class="card tap" data-meet="${esc(m.id)}"><b>${esc(m.title)}</b> <span class="m">${esc(m.date)} ${esc(m.start)}</span></div>`).join("")}`:""}
+    ${ms.length?`<div class="lbl">${t("meetings")}</div>${ms.map(m=>`<div class="card tap" data-meet="${esc(m.id)}"><b><bdi>${esc(m.title)}</bdi></b> <span class="m">${esc(fmtDay(m.date))} ${esc(m.start)}</span></div>`).join("")}`:""}
     <div class="lbl">${t("notesHere")} (${ns.length})</div>${ns.map(noteCard).join("")}
     <p></p><button class="btn full" data-a="notefor" data-x="${esc(x.id)}">${t("addNoteHere")}</button>`;
   }
@@ -449,7 +453,7 @@ function vSheet(){
     const items=standItems().filter(x=>hallOf(x.stand)===sh.id).sort((a,b)=>(a.kind===b.kind?0:a.kind==="known"?-1:1)||String(a.stand).localeCompare(String(b.stand),undefined,{numeric:true}));
     const ms=S.meetings.filter(m=>hallOf(m.stand)===sh.id);
     return `<div class="sh"><b>${t("halls")} ${esc(sh.id)}</b><button class="x" data-a="close">✕</button></div>
-    ${ms.length?`<div class="lbl">${t("meetings")}</div>${ms.map(m=>`<div class="card tap" data-meet="${esc(m.id)}"><div class="row"><span class="t">${esc(m.start)}</span><div><b>${esc(m.title)}</b> <span class="m">${esc(m.stand)} · ${esc(m.date)}</span></div></div></div>`).join("")}`:""}
+    ${ms.length?`<div class="lbl">${t("meetings")}</div>${ms.map(m=>`<div class="card tap" data-meet="${esc(m.id)}"><div class="row"><span class="t">${esc(m.start)}</span><div><b><bdi>${esc(m.title)}</bdi></b> <span class="m">${esc(m.stand)} · ${esc(fmtDay(m.date))}</span></div></div></div>`).join("")}`:""}
     <div class="lbl">${t("stands")} (${items.length})</div>${items.slice(0,300).map(rowEx).join("")}`;
   }
   if(sh.type==="note"){
