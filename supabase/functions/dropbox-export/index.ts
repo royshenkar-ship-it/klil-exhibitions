@@ -101,42 +101,66 @@ async function importSummaries(tok: string) {
 // Roy's own calendar -> app: a daily task reads his Mac calendar and writes /<event>/inbox/roy-calendar.json
 // ({events:[{uid,title,date,start,end,location}]}, Munich local times). Each becomes Roy's PRIVATE own meeting (he can share it).
 async function importCalendarInbox(tok: string) {
+  // Roy's calendar is the source for his meetings. Each calendar event is linked to one app meeting (data.calUid):
+  // an existing plan meeting it matches (same day, start within 45 min, shared word) or a new "cal-" meeting.
+  // Times follow the calendar; team members Roy invited in the calendar become "please come" invites;
+  // calendar-made meetings that disappear from the calendar are removed from the app.
   const { data: events } = await sb.from("events").select("id,data");
   const admins = await adminEmails();
   const { data: users } = await sb.auth.admin.listUsers({ perPage: 200 });
   const roy = (users?.users ?? []).find((x) => String(x.email || "").toLowerCase() === "roy@klil.co.il") || (users?.users ?? []).find((x) => admins.includes(String(x.email || "").toLowerCase()));
   if (!roy) return 0;
+  const { data: mem } = await sb.from("members").select("email");
+  const memberSet = new Set((mem ?? []).map((m) => m.email.toLowerCase()));
+  const royEmails = new Set([String(roy.email).toLowerCase(), ...admins]);
+  const words = (x: string) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z\u0590-\u05ff0-9]+/).filter((w) => w.length >= 4 && !["klil", "visit", "meeting", "dinner"].includes(w));
+  const toMin = (h: string) => +h.slice(0, 2) * 60 + +h.slice(3, 5);
   let n = 0;
   for (const ev of events ?? []) {
     const path = `/${safe(ev.data?.name || ev.id)}/inbox/roy-calendar.json`;
     let raw = "";
     try { raw = await dbxDownload(tok, path); } catch { continue; }
     let j: any = {}; try { j = JSON.parse(raw); } catch { continue; }
-    for (const e of (j.events || []).slice(0, 200)) {
-      if (!e?.uid || !/^\d{4}-\d{2}-\d{2}$/.test(e.date || "") || !/^\d{2}:\d{2}$/.test(e.start || "")) continue;
-      const days = (ev.data?.days || []).map((d: any) => d.date);
-      if (days.length && !days.includes(e.date)) continue;
-      let h = 0; for (const ch of String(e.uid)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-      const id = "cal-" + h.toString(36) + "-" + String(e.uid).replace(/[^\w]/g, "").slice(0, 12);
-      const { data: cur } = await sb.from("meetings").select("id,data").eq("id", id).maybeSingle();
-      if (!cur) { // skip if the plan already has this meeting (same day, start within 45 min, a shared word of 4+ letters)
-        const words = (x: string) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z\u0590-\u05ff0-9]+/).filter((w) => w.length >= 4 && !["klil", "visit", "meeting", "dinner"].includes(w));
-        const toMin = (h: string) => +h.slice(0, 2) * 60 + +h.slice(3, 5);
-        const { data: same } = await sb.from("meetings").select("id,data,owner").eq("event_id", ev.id);
+    const days = (ev.data?.days || []).map((d: any) => d.date);
+    const list = (j.events || []).slice(0, 200).filter((e: any) => e?.uid && /^\d{4}-\d{2}-\d{2}$/.test(e.date || "") && /^\d{2}:\d{2}$/.test(e.start || "") && (!days.length || days.includes(e.date)));
+    const { data: all } = await sb.from("meetings").select("id,data,owner,visibility").eq("event_id", ev.id);
+    const meetings = all ?? [];
+    const seen = new Set<string>();
+    for (const e of list) {
+      const uid = String(e.uid).slice(0, 200); seen.add(uid);
+      const end = /^\d{2}:\d{2}$/.test(e.end || "") ? e.end : "";
+      const invited = [...new Set((e.attendees || []).map((x: string) => String(x).toLowerCase()))].filter((x) => memberSet.has(x) && !royEmails.has(x));
+      let row: any = meetings.find((r: any) => r.data?.calUid === uid);
+      if (!row) {
         const ew = words(e.title + " " + (e.location || ""));
-        const dup = (same ?? []).some((r: any) => !String(r.id).startsWith("cal-") && r.data?.date === e.date && r.data?.start && Math.abs(toMin(r.data.start) - toMin(e.start)) <= 45 && words((r.data.title || "") + " " + (r.data.stand || "")).some((w: string) => ew.includes(w)));
-        if (dup) continue;
+        row = meetings.find((r: any) => !r.data?.calUid && r.data?.date === e.date && r.data?.start && Math.abs(toMin(r.data.start) - toMin(e.start)) <= 45 && words((r.data.title || "") + " " + (r.data.stand || "")).some((w: string) => ew.includes(w)));
       }
-      const base = { title: String(e.title || "").slice(0, 200), date: e.date, start: e.start, end: /^\d{2}:\d{2}$/.test(e.end || "") ? e.end : "", stand: String(e.location || "").slice(0, 120), status: "own", source: "calendar", calUid: String(e.uid).slice(0, 200) };
-      if (cur) {
-        const d = cur.data || {};
-        if (d.title === base.title && d.date === base.date && d.start === base.start && d.end === base.end && d.stand === base.stand) continue;
-        await sb.from("meetings").update({ data: { ...d, ...base }, updated_at: new Date().toISOString() }).eq("id", id);
+      if (row) {
+        const d = row.data || {}; const isCal = String(row.id).startsWith("cal-");
+        const inv = { ...(d.invites || {}) }; for (const x of invited) inv[x] = inv[x] || "required";
+        const nd = { ...d, calUid: uid, date: e.date, start: e.start, end: end || d.end || "", invites: Object.keys(inv).length ? inv : d.invites, ...(isCal ? { title: String(e.title || "").slice(0, 200), stand: String(e.location || "").slice(0, 120) } : {}) };
+        const vis = isCal && invited.length ? "team" : row.visibility;
+        if (JSON.stringify(nd) === JSON.stringify(d) && vis === row.visibility) continue;
+        const { error } = await sb.from("meetings").update({ data: nd, visibility: vis, updated_at: new Date().toISOString() }).eq("id", row.id);
+        if (error) throw new Error("calendar update: " + error.message);
+        row.data = nd; n++;
       } else {
-        const { error } = await sb.from("meetings").insert({ id, event_id: ev.id, owner: roy.id, visibility: "private", data: base, updated_at: new Date().toISOString() });
+        let h = 0; for (const ch of uid) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        const id = "cal-" + h.toString(36) + "-" + uid.replace(/[^\w]/g, "").slice(0, 12);
+        const data: any = { title: String(e.title || "").slice(0, 200), date: e.date, start: e.start, end, stand: String(e.location || "").slice(0, 120), status: "own", source: "calendar", calUid: uid };
+        if (invited.length) data.invites = Object.fromEntries(invited.map((x) => [x, "required"]));
+        const { error } = await sb.from("meetings").insert({ id, event_id: ev.id, owner: roy.id, visibility: invited.length ? "team" : "private", data, updated_at: new Date().toISOString() });
         if (error) throw new Error("calendar import: " + error.message);
+        meetings.push({ id, data, owner: roy.id, visibility: invited.length ? "team" : "private" }); n++;
       }
-      n++;
+    }
+    // removed from the calendar: delete meetings that came from the calendar; plan meetings are only unlinked
+    if (j.complete !== false) {
+      for (const r of meetings) {
+        const uid = r.data?.calUid; if (!uid || seen.has(uid)) continue;
+        if (String(r.id).startsWith("cal-")) { await sb.from("meetings").delete().eq("id", r.id); n++; }
+        else { const { calUid, ...rest } = r.data; await sb.from("meetings").update({ data: { ...rest, calRemoved: true }, updated_at: new Date().toISOString() }).eq("id", r.id); n++; }
+      }
     }
   }
   return n;
