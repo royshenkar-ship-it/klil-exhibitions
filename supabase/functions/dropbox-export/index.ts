@@ -128,6 +128,7 @@ async function importCalendarInbox(tok: string) {
     const { data: all } = await sb.from("meetings").select("id,data,owner,visibility").eq("event_id", ev.id);
     const meetings = all ?? [];
     const seen = new Set<string>();
+    const uidsNow = new Set<string>(list.map((e: any) => String(e.uid).slice(0, 200)));
     for (const e of list) {
       const uid = String(e.uid).slice(0, 200); seen.add(uid);
       const end = /^\d{2}:\d{2}$/.test(e.end || "") ? e.end : "";
@@ -135,7 +136,7 @@ async function importCalendarInbox(tok: string) {
       let row: any = meetings.find((r: any) => r.data?.calUid === uid);
       if (!row) {
         const ew = words(e.title + " " + (e.location || ""));
-        row = meetings.find((r: any) => !r.data?.calUid && r.data?.date === e.date && r.data?.start && Math.abs(toMin(r.data.start) - toMin(e.start)) <= 45 && words((r.data.title || "") + " " + (r.data.stand || "")).some((w: string) => ew.includes(w)));
+        row = meetings.find((r: any) => (!r.data?.calUid || !uidsNow.has(r.data.calUid)) && r.data?.date === e.date && r.data?.start && Math.abs(toMin(r.data.start) - toMin(e.start)) <= 45 && words((r.data.title || "") + " " + (r.data.stand || "")).some((w: string) => ew.includes(w)));
       }
       if (row) {
         const d = row.data || {}; const isCal = String(row.id).startsWith("cal-");
