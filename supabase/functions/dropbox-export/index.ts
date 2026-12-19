@@ -99,7 +99,7 @@ async function runExport() {
       newPhotos++;
     }
     (byEvent[folder] ||= []).push({
-      id: n.id, created_at: n.created_at, updated_at: n.updated_at, author: who(n.author_email), author_email: n.author_email, visibility: n.visibility,
+      id: n.id, created_at: n.created_at, updated_at: n.updated_at, author: who(n.author_email), author_email: n.author_email, visibility: n.visibility, kind: n.kind || "fair",
       meeting: m ? { id: n.meeting_id, title: m.title, date: m.date, start: m.start, stand: m.stand, attendees: m.attendees } : null,
       exhibitor: x ? { id: n.exhibitor_id, name: x.name, stand: x.stand, country: x.country } : (n.exhibitor_id ? { id: n.exhibitor_id } : null),
       body: n.body, photos: files, _tz: E[n.event_id]?.tz || "Europe/Berlin",
@@ -114,7 +114,7 @@ async function runExport() {
     const md = [`# ${folder.slice(1)} - notes`, `Exported ${local(stamp)} (${tzName}) - ${list.length} notes (team + Roy's own)`, ""];
     for (const n of list) {
       md.push(`## ${local(n.created_at)} - ${n.meeting?.title || n.exhibitor?.name || "General"}${n.meeting?.stand ? " (" + n.meeting.stand + ")" : ""}`);
-      md.push(`${n.author} - ${n.visibility === "team" ? "team" : "private"}`, "", n.body || "", "");
+      md.push(`${n.author} - ${n.visibility === "team" ? "team" : "private"}${n.kind === "prep" ? " - PREP" : ""}`, "", n.body || "", "");
       for (const f of n.photos) md.push(`- photo: ${f}`);
       md.push("");
     }

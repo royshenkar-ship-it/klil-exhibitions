@@ -38,6 +38,8 @@ h2{font-size:18px;margin:16px 0 8px}
 .badge{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;background:var(--soft);color:var(--ink);margin-inline-start:6px;white-space:nowrap}
 .badge.nb{background:#FBE7DA;color:#8A3E12}
 @media (prefers-color-scheme:dark){.badge.nb{background:#4A2A16;color:#F6C9A9}}
+.badge.prep{background:#E7EEF9;color:#1F3D73}
+@media (prefers-color-scheme:dark){.badge.prep{background:#1B2D4A;color:#BFD3F2}}
 .badge.team{background:#DDF1EE;color:#0B5F58}
 @media (prefers-color-scheme:dark){.badge.team{background:#123B37;color:#9BE0D8}}
 .days{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}
@@ -103,13 +105,13 @@ he:{app:"קליל תערוכות",email:"כתובת מייל",sendCode:"שלחו
  newNote:"+ הערה",note:"הערה",save:"שמירה",cancel:"ביטול",onlyMe:"רק אני",teamVis:"כל הצוות",about:"קשור ל-",general:"כללי",photos:"תמונות",del:"מחיקה",delQ:"למחוק את ההערה?",edit:"עריכה",
  all:"הכול",mine:"שלי",teamNotes:"של הצוות",noNotes:"אין עדיין הערות",search:"חיפוש חברה, דוכן או אולם",stands:"דוכנים",meetings:"פגישות",notesHere:"הערות כאן",addNoteHere:"+ הערה כאן",
  offline:"אין חיבור - הערות יישמרו וישלחו כשהחיבור יחזור",pending:"ממתין לשליחה",saved:"נשמר",members:"חברי הצוות",addMember:"הוספה",name:"שם",lang:"שפה",admin:"מנהל",event:"תערוכה",il:"ישראל",
- directory:"כל המציגים",known:"מציגים שאנחנו מכירים",people:"אנשים",ask:"מה לברר",noRes:"לא נמצא",loading:"טוען...",privateHint:"רק את/ה רואה",remove:"הסרה",about2:"על החברה",exportNotes:"ייצוא הערות",exportHint:"כל ההערות שאת/ה רואה (שלך + של הצוות), עם קישורי תמונות, לקובץ - לסיכום עם קלוד",exported:"נשמר",rmHint:"✕ על תמונה מוחק אותה",removeQ:"להסיר מהצוות?",importPlan:"עדכון תוכנית (מנהל)",importHint:"קובץ JSON שקלוד הכין - פגישות, מציגים ותערוכות",chooseFile:"בחירת קובץ",imported:"עודכן",teamHint:"כל חברי הצוות רואים"},
+ directory:"כל המציגים",known:"מציגים שאנחנו מכירים",people:"אנשים",ask:"מה לברר",noRes:"לא נמצא",loading:"טוען...",privateHint:"רק את/ה רואה",remove:"הסרה",website:"אתר החברה",googleIt:"חיפוש בגוגל",prep:"הכנה",atFair:"בתערוכה",kindLbl:"סוג",about2:"על החברה",exportNotes:"ייצוא הערות",exportHint:"כל ההערות שאת/ה רואה (שלך + של הצוות), עם קישורי תמונות, לקובץ - לסיכום עם קלוד",exported:"נשמר",rmHint:"✕ על תמונה מוחק אותה",removeQ:"להסיר מהצוות?",importPlan:"עדכון תוכנית (מנהל)",importHint:"קובץ JSON שקלוד הכין - פגישות, מציגים ותערוכות",chooseFile:"בחירת קובץ",imported:"עודכן",teamHint:"כל חברי הצוות רואים"},
 en:{app:"Klil Exhibitions",email:"Email address",sendCode:"Send me a code",code:"Code from the email",enter:"Sign in",codeSent:"We sent a 6-digit code to",back:"Back",notMember:"This address is not on the team list. Ask Roy to add you.",signOut:"Sign out",
  plan:"Plan",halls:"Halls",notes:"Notes",team:"Team",today:"Today",noMeet:"No meetings this day",notBooked:"Not booked",booked:"Booked",attendees:"Attendees",where:"Where",brief:"Background",questions:"Questions",open:"Open",
  newNote:"+ Note",note:"Note",save:"Save",cancel:"Cancel",onlyMe:"Only me",teamVis:"Whole team",about:"About",general:"General",photos:"Photos",del:"Delete",delQ:"Delete this note?",edit:"Edit",
  all:"All",mine:"Mine",teamNotes:"Team",noNotes:"No notes yet",search:"Search company, stand or hall",stands:"Stands",meetings:"Meetings",notesHere:"Notes here",addNoteHere:"+ Note here",
  offline:"Offline - notes are kept and sent when you're back online",pending:"Waiting to send",saved:"Saved",members:"Team members",addMember:"Add",name:"Name",lang:"Language",admin:"Admin",event:"Fair",il:"Israel",
- directory:"All exhibitors",known:"Exhibitors we know",people:"People",ask:"To ask",noRes:"Nothing found",loading:"Loading...",privateHint:"Only you can see it",remove:"Remove",about2:"About",exportNotes:"Export notes",exportHint:"All notes you can see (yours + team), with photo links, to a file - for summaries with Claude",exported:"Saved",rmHint:"✕ on a photo removes it",removeQ:"Remove from the team?",importPlan:"Update plan (admin)",importHint:"JSON file prepared by Claude - meetings, exhibitors, fairs",chooseFile:"Choose file",imported:"Updated",teamHint:"Everyone on the team can see it"}};
+ directory:"All exhibitors",known:"Exhibitors we know",people:"People",ask:"To ask",noRes:"Nothing found",loading:"Loading...",privateHint:"Only you can see it",remove:"Remove",website:"Website",googleIt:"Search Google",prep:"Prep",atFair:"At the fair",kindLbl:"Type",about2:"About",exportNotes:"Export notes",exportHint:"All notes you can see (yours + team), with photo links, to a file - for summaries with Claude",exported:"Saved",rmHint:"✕ on a photo removes it",removeQ:"Remove from the team?",importPlan:"Update plan (admin)",importHint:"JSON file prepared by Claude - meetings, exhibitors, fairs",chooseFile:"Choose file",imported:"Updated",teamHint:"Everyone on the team can see it"}};
 let LANG = localStorage.getItem("kx-lang") || "he";
 const t = k => (T[LANG][k] ?? T.en[k] ?? k);
 function setLang(l){LANG=l;localStorage.setItem("kx-lang",l);document.documentElement.lang=l;document.documentElement.dir=l==="he"?"rtl":"ltr";render();}
@@ -203,6 +205,7 @@ async function loadDesc(){
   const k="kx-desc-"+S.ev.id; const c=cacheGet(k); if(c){DESC[S.ev.id]=c; return;}
   try{const r=await fetch(f); if(r.ok){DESC[S.ev.id]=await r.json(); cacheSet(k,DESC[S.ev.id]); if(S.sheet&&S.sheet.type==="ex") render();}}catch(e){}
 }
+function webOf(x){ if(!x) return ""; if(x.web) return x.web; const at=(S.dir||[]).filter(e=>x.stand&&e.stand===x.stand); const nm=String(x.name||"").toLowerCase().slice(0,6); const m=at.find(e=>String(e.name||"").toLowerCase().slice(0,6)===nm)||(at.length===1?at[0]:null); return m&&m.web||""; }
 function descOf(x){const d=S.ev&&DESC[S.ev.id]; if(!d||!x) return ""; const id=String(x.id||"").replace(/^d-/,""); if(d[id]) return d[id]; const at=(S.dir||[]).filter(e=>x.stand&&e.stand===x.stand); const nm=String(x.name||"").toLowerCase().slice(0,6); const m=at.find(e=>String(e.name||"").toLowerCase().slice(0,6)===nm)||(at.length===1?at[0]:null); return m?(d[m.id.replace(/^d-/,"")]||""):"";}
 async function refreshNotes(){
   if(!S.ev) return;
@@ -232,7 +235,7 @@ async function shrink(file){
 }
 async function saveNote(d){
   // d: {id?, body, visibility, meeting_id, exhibitor_id, stand, newPhotos:[Blob], removePhotos:[path]}
-  const item={id:d.id||uuid(), isNew:!d.id, note:{event_id:S.ev.id, meeting_id:d.meeting_id||null, exhibitor_id:d.exhibitor_id||null, body:d.body, visibility:d.visibility}, photos:d.newPhotos||[], remove:d.removePhotos||[], ts:Date.now()};
+  const item={id:d.id||uuid(), isNew:!d.id, note:{event_id:S.ev.id, meeting_id:d.meeting_id||null, exhibitor_id:d.exhibitor_id||null, body:d.body, visibility:d.visibility, kind:d.kind==="prep"?"prep":"fair"}, photos:d.newPhotos||[], remove:d.removePhotos||[], ts:Date.now()};
   await OB.put(item); S.pending=await OB.all(); render(); flush();
 }
 let flushing=false;
@@ -393,15 +396,15 @@ function noteCard(n){
   const mine=n.author===S.user.id, ph=S.photos.filter(p=>p.note_id===n.id);
   const pend=n._pending?S.pending.find(p=>p.id===n.id):null;
   return `<div class="card ${mine&&!n._pending?"tap":""}" ${mine&&!n._pending?`data-editnote="${esc(n.id)}"`:""}>
-  <div class="m"><b style="color:var(--ink)">${esc(mine?t("mine"):memberName(n.author_email))}</b> · ${esc(fmtTime(n.created_at))}${n.visibility==="team"?`<span class="badge team">${t("teamVis")}</span>`:`<span class="badge">🔒 ${t("onlyMe")}</span>`}${n._pending?`<span class="badge nb">${t("pending")}</span>`:""}</div>
+  <div class="m"><b style="color:var(--ink)">${esc(mine?t("mine"):memberName(n.author_email))}</b> · ${esc(fmtTime(n.created_at))}${n.kind==="prep"?`<span class="badge prep">🧭 ${t("prep")}</span>`:""}${n.visibility==="team"?`<span class="badge team">${t("teamVis")}</span>`:`<span class="badge">🔒 ${t("onlyMe")}</span>`}${n._pending?`<span class="badge nb">${t("pending")}</span>`:""}</div>
   <div class="m">${esc(linkLabel(n))}</div>
   <div class="note-body">${esc(n.body)}</div>
   ${ph.length||(pend&&pend.photos.length)?`<div class="thumbs">${ph.map(p=>`<img data-p="${esc(p.path)}" data-view="${esc(p.path)}" alt="">`).join("")}${pend?pend.photos.map(()=>`<span class="add">⏳</span>`).join(""):""}</div>`:""}
   ${mine&&!n._pending?`<div class="nact"><button class="chip" data-editnote="${esc(n.id)}">✏️ ${t("edit")}</button><button class="chip" data-delnote="${esc(n.id)}">🗑 ${t("del")}</button></div>`:""}</div>`;
 }
 function vNotes(){
-  const ns=allNotes().filter(n=>S.nf==="all"||(S.nf==="mine"?n.author===S.user.id:n.visibility==="team"&&n.author!==S.user.id));
-  return `<div class="seg">${["all","mine","teamNotes"].map(k=>`<button class="${(S.nf===k||(k==="teamNotes"&&S.nf==="team"))?"on":""}" data-nf="${k==="teamNotes"?"team":k}">${t(k)}</button>`).join("")}</div>
+  const ns=allNotes().filter(n=>S.nf==="all"||(S.nf==="prep"?n.kind==="prep":S.nf==="mine"?n.author===S.user.id:n.visibility==="team"&&n.author!==S.user.id));
+  return `<div class="seg">${["all","mine","teamNotes","prep"].map(k=>`<button class="${(S.nf===k||(k==="teamNotes"&&S.nf==="team"))?"on":""}" data-nf="${k==="teamNotes"?"team":k}">${t(k)}</button>`).join("")}</div>
   ${ns.length?ns.map(noteCard).join(""):`<div class="empty">${t("noNotes")}</div>`}`;
 }
 function vTeam(){
@@ -417,7 +420,7 @@ function vSheet(){
   const sh=S.sheet;
   if(sh.type==="meet"){
     const m=S.meetings.find(x=>x.id===sh.id); if(!m) return "";
-    const ns=allNotes().filter(n=>n.meeting_id===m.id);
+    const ns=allNotes().filter(n=>n.meeting_id===m.id).sort((a,b)=>(a.kind==="prep"?0:1)-(b.kind==="prep"?0:1));
     return `<div class="sh"><b>${esc(m.title)}</b><button class="x" data-a="close">✕</button></div>
     <div class="m">${esc(m.date)} · ${esc(m.start)}${m.end?"-"+esc(m.end):""}${ilTime(m.date,m.start)?` (${t("il")} ${ilTime(m.date,m.start)})`:""} ${m.status==="notbooked"?`<span class="badge nb">${t("notBooked")}</span>`:`<span class="badge">${t("booked")}</span>`}</div>
     ${m.where||m.stand?`<div class="lbl">${t("where")}</div><div dir="auto" style="text-align:start">${esc(m.where||m.stand)}</div>`:""}
@@ -431,9 +434,10 @@ function vSheet(){
   if(sh.type==="ex"){
     const x=standItems().find(e=>e.id===sh.id)||{id:sh.id,name:sh.id};
     const ms=S.meetings.filter(m=>m.exhibitor===x.id||(x.stand&&m.stand===x.stand));
-    const ns=allNotes().filter(n=>n.exhibitor_id===x.id||ms.some(m=>m.id===n.meeting_id));
+    const ns=allNotes().filter(n=>n.exhibitor_id===x.id||ms.some(m=>m.id===n.meeting_id)).sort((a,b)=>(a.kind==="prep"?0:1)-(b.kind==="prep"?0:1));
     return `<div class="sh"><b>${esc(x.name)}</b><button class="x" data-a="close">✕</button></div>
-    <div class="m" dir="ltr" style="text-align:start">${esc(x.stand||"")}${x.country?" · "+esc(x.country):""}${x.web?` · <a href="${esc(/^http/.test(x.web)?x.web:"https://"+x.web)}" target="_blank" rel="noopener">web</a>`:""}</div>
+    <div class="m" dir="ltr" style="text-align:start">${esc(x.stand||"")}${x.country?" · "+esc(x.country):""}</div>
+    <div class="nact">${webOf(x)?`<a class="chip" href="${esc(/^http/.test(webOf(x))?webOf(x):"https://"+webOf(x))}" target="_blank" rel="noopener">🌐 ${t("website")}</a>`:`<a class="chip" href="https://www.google.com/search?q=${encodeURIComponent((x.name||"")+" "+(x.country||""))}" target="_blank" rel="noopener">🔎 ${t("googleIt")}</a>`}</div>
     ${descOf(x)?`<div class="lbl">${t("about2")}</div><div class="desc ${S.open["d:"+x.id]?"":"clamp4"}" dir="ltr" data-a="expanddesc" data-x="${esc(x.id)}">${esc(descOf(x))}</div>`:""}
     ${x.people?`<div class="lbl">${t("people")}</div><div dir="auto" style="text-align:start">${esc(x.people)}</div>`:""}
     ${x.ask?`<div class="lbl">${t("ask")}</div><div dir="auto" style="text-align:start">${esc(x.ask)}</div>`:""}
@@ -457,6 +461,7 @@ function vSheet(){
     <div class="lbl">${t("about")}</div><select id="nlink">${opts.join("")}</select>
     <div class="lbl">${t("note")}</div><textarea id="nbody" dir="auto" placeholder="...">${esc(d.body||"")}</textarea>
     <div class="lbl">${t("photos")}${d.id?` <span style="text-transform:none;font-weight:400">- ${t("rmHint")}</span>`:""}</div><div class="thumbs">${existing.map(p=>`<span class="ph"><img data-p="${esc(p.path)}" alt=""><button data-rmold="${esc(p.path)}">✕</button></span>`).join("")}${(d.newPhotos||[]).map((b,i)=>`<span class="ph"><img src="${URL.createObjectURL(b)}" alt=""><button data-rmnew="${i}">✕</button></span>`).join("")}<label class="add">+<input type="file" accept="image/*" multiple hidden id="nfile"></label></div>
+    <div class="lbl">${t("kindLbl")}</div><div class="seg"><button class="${d.kind==="prep"?"on":""}" data-kind="prep">🧭 ${t("prep")}</button><button class="${d.kind!=="prep"?"on":""}" data-kind="fair">🏛 ${t("atFair")}</button></div>
     <div class="lbl">${d.visibility==="team"?t("teamHint"):t("privateHint")}</div>
     <div class="seg"><button class="${d.visibility!=="team"?"on":""}" data-vis="private">🔒 ${t("onlyMe")}</button><button class="${d.visibility==="team"?"on":""}" data-vis="team">👥 ${t("teamVis")}</button></div>
     <p></p><button class="btn full" data-a="savenote">${t("save")}</button>
@@ -464,12 +469,13 @@ function vSheet(){
   }
   return "";
 }
-function openNote(d){ S.sheet={type:"note",d:{visibility:localStorage.getItem("kx-vis")||"private",newPhotos:[],removePhotos:[],...d}}; render(); }
+function defaultKind(){const days=(S.ev&&S.ev.days)||[]; const first=days.length?days[0].date:""; return first&&new Date().toISOString().slice(0,10)<first?"prep":"fair";}
+function openNote(d){ S.sheet={type:"note",d:{visibility:localStorage.getItem("kx-vis")||"private",kind:defaultKind(),newPhotos:[],removePhotos:[],...d}}; render(); }
 function readNoteForm(){ const d=S.sheet.d; const b=$("#nbody"); if(b) d.body=b.value; const l=$("#nlink"); if(l){const v=l.value; d.meeting_id=v.startsWith("m:")?v.slice(2):null; d.exhibitor_id=v.startsWith("x:")?v.slice(2):(v.startsWith("m:")?null:(v?d.exhibitor_id:null)); if(!v){d.meeting_id=null;d.exhibitor_id=null;}} }
 
 /* ---------- events ---------- */
 document.addEventListener("click",async e=>{
-  const el=e.target.closest("[data-a],[data-tab],[data-day],[data-meet],[data-ex],[data-hall],[data-nf],[data-vis],[data-editnote],[data-view],[data-rmnew],[data-rmold],[data-setlang],[data-rmmember],[data-delnote]");
+  const el=e.target.closest("[data-a],[data-tab],[data-day],[data-meet],[data-ex],[data-hall],[data-nf],[data-vis],[data-editnote],[data-view],[data-rmnew],[data-rmold],[data-setlang],[data-rmmember],[data-delnote],[data-kind]");
   if(!el) return;
   const a=el.dataset.a;
   if(a==="closebg"&&e.target!==el) return;
@@ -479,11 +485,12 @@ document.addEventListener("click",async e=>{
   if(el.dataset.ex){S.sheet={type:"ex",id:el.dataset.ex};render();loadDesc();return;}
   if(el.dataset.hall){S.sheet={type:"hall",id:el.dataset.hall};render();return;}
   if(el.dataset.nf){S.nf=el.dataset.nf;render();return;}
+  if(el.dataset.kind){readNoteForm();S.sheet.d.kind=el.dataset.kind;render();return;}
   if(el.dataset.delnote){deleteNote(el.dataset.delnote);return;}
   if(el.dataset.setlang){setLang(el.dataset.setlang);return;}
   if(el.dataset.rmmember){if(!confirm(t("removeQ")+" "+el.dataset.rmmember))return; const r=await sb.from("members").delete().eq("email",el.dataset.rmmember); if(r.error){toast(r.error.message);return;} const m=await sb.from("members").select("*"); S.members=m.data||S.members; render(); return;}
   if(el.dataset.vis){readNoteForm();S.sheet.d.visibility=el.dataset.vis;localStorage.setItem("kx-vis",el.dataset.vis);render();return;}
-  if(el.dataset.editnote){const n=S.notes.find(x=>x.id===el.dataset.editnote); if(n) openNote({id:n.id,body:n.body,visibility:n.visibility,meeting_id:n.meeting_id,exhibitor_id:n.exhibitor_id}); return;}
+  if(el.dataset.editnote){const n=S.notes.find(x=>x.id===el.dataset.editnote); if(n) openNote({id:n.id,body:n.body,visibility:n.visibility,kind:n.kind||"fair",meeting_id:n.meeting_id,exhibitor_id:n.exhibitor_id}); return;}
   if(el.dataset.view){e.stopPropagation();const u=S.urls[el.dataset.view]; if(u){const v=document.createElement("div");v.className="viewer";v.innerHTML=`<img src="${u}" alt=""><button class="x">✕</button>`;v.onclick=()=>v.remove();document.body.appendChild(v);} return;}
   if(el.dataset.rmnew){readNoteForm();S.sheet.d.newPhotos.splice(+el.dataset.rmnew,1);render();return;}
   if(el.dataset.rmold){readNoteForm();S.sheet.d.removePhotos.push(el.dataset.rmold);render();return;}
