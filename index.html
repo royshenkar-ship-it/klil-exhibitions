@@ -193,6 +193,7 @@ async function loadEvent(){
   S.notes=nt.data||[]; S.photos=ph.data||[];
   if(!S.day){const now=new Date().toISOString().slice(0,10);const d=(S.ev.days||[]).find(d=>d.date===now);S.day=(d||(S.ev.days||[])[0]||{}).date;}
   loadDir();
+  setTimeout(loadDesc,3000); // fetch descriptions in the background once, so they also work offline
 }
 async function loadDir(){
   S.dir=null; if(!S.ev||!S.ev.dirFile) return;
