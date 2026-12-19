@@ -473,7 +473,11 @@ function downloadIcs(ms,name){
     L.push("BEGIN:VEVENT","UID:"+m.id+"@klil-exhibitions","DTSTAMP:"+now,"DTSTART:"+utcStamp(m.date,m.start),"DTEND:"+utcStamp(m.date,end),"SUMMARY:"+icsEsc((S.ev?S.ev.name+" - ":"")+m.title),"LOCATION:"+icsEsc(m.where||m.stand||""),"DESCRIPTION:"+icsEsc([m.goal,(m.teamQuestions||[]).map(q=>"- "+q).join("\n")].filter(Boolean).join("\n")),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(m.title),"TRIGGER:-PT15M","END:VALARM","END:VEVENT"); });
   L.push("END:VCALENDAR"); const txt=L.join("\r\n");
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  if(ios){ location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(txt); return; }
+  if(ios){ // iPhone/iPad (also as a home-screen app): open a real .ics address so iOS shows "Add to Calendar"
+    const items=ms.map(m=>{ const end=m.end||((+m.start.slice(0,2)+1)+"").padStart(2,"0")+m.start.slice(2); return {u:m.id,t:(S.ev?S.ev.name+" - ":"")+m.title,s:utcStamp(m.date,m.start),e:utcStamp(m.date,end),l:m.where||m.stand||"",x:[m.goal,(m.teamQuestions||[]).map(q=>"- "+q).join("\n")].filter(Boolean).join("\n")}; });
+    const b=btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(items)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    const url=SB_URL+"/functions/v1/ics?n=klil-"+encodeURIComponent(name)+"&d="+b;
+    const w=window.open(url,"_blank"); if(!w) location.href=url; return; }
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"})); a.download="klil-"+name+".ics"; document.body.appendChild(a); a.click(); a.remove();
 }
 /* ---------- helpers ---------- */
