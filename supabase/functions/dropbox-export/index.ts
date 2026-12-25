@@ -137,7 +137,11 @@ async function importCalendarInbox(tok: string) {
       const end = /^\d{2}:\d{2}$/.test(e.end || "") ? e.end : "";
       const agreed = typeof e.agreed === "boolean" ? e.agreed : undefined;
       const invited = [...new Set((e.attendees || []).map((x: string) => String(x).toLowerCase()))].filter((x) => memberSet.has(x) && !royEmails.has(x));
+      let h = 0; for (const ch of uid) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const calId = "cal-" + h.toString(36) + "-" + uid.replace(/[^\w]/g, "").slice(0, 12);
       let row: any = meetings.find((r: any) => r.data?.calUid === uid);
+      // a calendar-made meeting with this event's own id (its link may have been lost) - reuse it, never insert twice
+      if (!row) row = meetings.find((r: any) => r.id === calId && (!r.data?.calUid || !uidsNow.has(r.data.calUid)));
       if (!row) {
         const ew = words(e.title + " " + (e.location || ""));
         row = meetings.find((r: any) => (!r.data?.calUid || !uidsNow.has(r.data.calUid)) && r.data?.date === e.date && r.data?.start && Math.abs(toMin(r.data.start) - toMin(e.start)) <= 45 && words((r.data.title || "") + " " + (r.data.stand || "")).some((w: string) => ew.includes(w)));
@@ -153,11 +157,15 @@ async function importCalendarInbox(tok: string) {
         if (error) throw new Error("calendar update: " + error.message);
         row.data = nd; n++;
       } else {
-        let h = 0; for (const ch of uid) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-        const id = "cal-" + h.toString(36) + "-" + uid.replace(/[^\w]/g, "").slice(0, 12);
+        let id = calId;
+        if (meetings.some((r: any) => r.id === id)) id = calId + "-" + Date.now().toString(36);
         const data: any = { title: String(e.title || "").slice(0, 200), date: e.date, start: e.start, end, stand: String(e.location || "").slice(0, 120), status: agreed === true ? "booked" : agreed === false ? "notbooked" : "own", source: "calendar", calUid: uid };
         if (invited.length) data.invites = Object.fromEntries(invited.map((x) => [x, "required"]));
-        const { error } = await sb.from("meetings").insert({ id, event_id: ev.id, owner: roy.id, visibility: invited.length ? "team" : "private", data, updated_at: new Date().toISOString() });
+        let { error } = await sb.from("meetings").insert({ id, event_id: ev.id, owner: roy.id, visibility: invited.length ? "team" : "private", data, updated_at: new Date().toISOString() });
+        if (error && /duplicate key/.test(error.message)) { // id taken by a row outside this event - use a unique one
+          id = calId + "-" + String(ev.id).replace(/[^\w]/g, "").slice(0, 8) + Date.now().toString(36);
+          ({ error } = await sb.from("meetings").insert({ id, event_id: ev.id, owner: roy.id, visibility: invited.length ? "team" : "private", data, updated_at: new Date().toISOString() }));
+        }
         if (error) throw new Error("calendar import: " + error.message);
         meetings.push({ id, data, owner: roy.id, visibility: invited.length ? "team" : "private" }); n++;
       }
