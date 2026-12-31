@@ -270,7 +270,7 @@ async function companySummaries() {
     sb.from("members").select("email,name"),
   ]);
   const who = (e: string) => (members ?? []).find((m) => m.email.toLowerCase() === String(e || "").toLowerCase())?.name || e;
-  let made = 0, same = 0, empty = 0; const errors: string[] = [];
+  let made = 0, same = 0, empty = 0; const errors: string[] = []; const ids: string[] = [];
   for (const x of ex ?? []) {
     if (made >= AI_MAX) break;
     const d = x.data || {};
@@ -302,12 +302,13 @@ async function companySummaries() {
       const txt = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("").trim();
       if (txt.indexOf("{") < 0) { errors.push("no json: " + String(j.stop_reason) + " " + txt.slice(0, 80)); continue; }
       const o = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
-      const { data: cur } = await sb.from("exhibitors").select("data").eq("id", x.id).single();
-      await sb.from("exhibitors").update({ data: { ...(cur?.data || d), ai: { he: String(o.he || ""), en: String(o.en || ""), at: new Date().toISOString(), h } }, updated_at: new Date().toISOString() }).eq("id", x.id);
-      made++;
+      const { data: cur } = await sb.from("exhibitors").select("data").eq("id", x.id).eq("event_id", x.event_id).maybeSingle();
+      const up = await sb.from("exhibitors").update({ data: { ...(cur?.data || d), ai: { he: String(o.he || ""), en: String(o.en || ""), at: new Date().toISOString(), h } }, updated_at: new Date().toISOString() }).eq("id", x.id).eq("event_id", x.event_id).select("id");
+      if (up.error || !(up.data || []).length) { errors.push("save " + x.id + ": " + (up.error?.message || "0 rows")); continue; }
+      made++; ids.push(x.id);
     } catch (e) { errors.push(String((e as Error).message || e).slice(0, 120)); }
   }
-  return { made, same, empty, errors };
+  return { made, same, empty, errors, ids };
 }
 
 Deno.serve(async (req) => {
