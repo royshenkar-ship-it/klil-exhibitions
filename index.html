@@ -800,7 +800,7 @@ function hallSvg(h,hl){
   body+=nbt(nb.N?"▲ "+nb.N:"",W/2,40,"middle",nb.N)+nbt(nb.S?"▼ "+nb.S:"",W/2,H-16,"middle",nb.S)+nbt(nb.W?"◀ "+nb.W:"",10,H/2,"start",nb.W)+nbt(nb.E?nb.E+" ▶":"",W-10,H/2,"end",nb.E);
   return `<div class="hmap${S.mfocus?" focus":""}" style="--z:${S.hz||1}"><svg viewBox="0 0 ${W} ${H}" direction="ltr" role="img" aria-label="${t("hallOne")} ${h}"><rect x="${M-14}" y="${M-14}" width="${hd.w+28}" height="${hd.h+28}" rx="18" class="hbg"/>${body}</svg></div>`;
 }
-function mapLegend(){ return `<div class="legend"><span><i class="lg s-meet"></i>★ ${t("lgMeet")}</span><span><b style="color:var(--c-meet)">★</b> ${t("lgTeamMeet")}</span><span>👍 ${t("lgRecBadge")}</span><span><i class="lg s-rec"></i>${t("lgRec")}</span><span><i class="lg s-want"></i>${t("wantShort")}</span><span><i class="lg s-done"></i>${t("doneShort")}</span><span><i class="lg s-known"></i>${t("lgKnown")}</span></div>`; }
+function mapLegend(){ return `<div class="legend"><span><i class="lg s-meet"></i>★ ${t("lgMeet")}</span><span><b style="color:var(--c-meet)">★</b> ${t("lgTeamMeet")}</span><span><i class="lg s-rec"></i>👍 ${t("lgRecBadge")}</span><span><i class="lg s-want"></i>${t("wantShort")}</span><span><i class="lg s-done"></i>${t("doneShort")}</span><span><i class="lg s-known"></i>${t("lgKnown")}</span></div>`; }
 function openStand(code){
   const v=standStatus().get(code); let x=v&&v.items[0];
   if(!x){ x=standItems().find(e=>codesOf(e).includes(code)); }
@@ -894,7 +894,7 @@ function vTeam(){
   <div class="lbl">${t("sumTitle")}</div><p class="m">${t("sumHint")}</p><div class="seg"><button class="${S.sumOn===true?"on":""}" data-a="sumrel" data-v="1">${I("users")} ${t("sumOn")}</button><button class="${S.sumOn===false?"on":""}" data-a="sumrel" data-v="0">${I("lock")} ${t("sumOff")}</button></div><div class="m" id="sumres">${S.sumOn===undefined?t("loading"):S.sumOn?t("sumIsOn"):t("sumIsOff")}</div>
   <div class="lbl">${t("exportNotes")}</div><p class="m">${t("exportHint")}</p><button class="btn ghost" data-a="exportnotes">${I("down")} ${t("exportNotes")}</button><div id="expres" class="m"></div><div class="lbl">${t("importPlan")}</div><p class="m">${t("importHint")}</p><label class="btn ghost">${t("chooseFile")}<input type="file" accept=".json,application/json" hidden id="impfile"></label><div id="impres" class="m"></div>`:""}
   <p></p><div class="lbl">${t("lang")}</div><div class="seg"><button class="${LANG==="he"?"on":""}" data-setlang="he">עברית</button><button class="${LANG==="en"?"on":""}" data-setlang="en">English</button></div>
-  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button><p class="m" style="margin-top:18px">v37</p>`;
+  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button><p class="m" style="margin-top:18px">v38</p>`;
 }
 function vSheet(){
   if(S.sheet&&S.sheet.type==="calsub"){ const sh=S.sheet; const https="https:"+(sh.url||""), webcal="webcal:"+(sh.url||"");
@@ -920,12 +920,12 @@ function vSheet(){
     <p class="m" style="margin-top:0">${t("askHint")}</p>
     <textarea id="askq" rows="3" dir="auto" placeholder="${esc(t("askPh"))}" style="min-height:84px">${esc(sh.q||"")}</textarea>
     <p></p><button class="btn full" data-a="askgo" ${sh.busy?"disabled":""}>${I("spark")} ${t("askGo")}</button>
-    ${sh.busy?`<div class="empty"><div class="spin"></div>${t("sumWorking")}</div>`:sh.err?`<div class="empty">${esc(sh.err)}</div>`:sh.text?`<div class="card" style="margin-top:12px"><div class="sumtext" dir="auto" style="margin:0">${esc(sh.text).replace(/\*([^*\n]+)\*/g,"<b>$1</b>")}</div></div>
+    ${sh.busy?`<div class="empty"><div class="spin"></div>${t("sumWorking")}</div>`:sh.err?`<div class="empty">${esc(sh.err)}</div>`:sh.text?`<div class="card" style="margin-top:12px"><div class="sumtext" dir="auto" style="margin:0">${esc(sh.text).replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/\*([^*\n]+)\*/g,"<b>$1</b>")}</div></div>
     <p class="m">${t("sumBasis").replace("{n}",sh.count||0)}</p>
     <div class="nact"><button class="chip" data-a="sumcopy">${I("copy")} ${t("copy")}</button>${navigator.share?`<button class="chip" data-a="sumshare">${I("share")} ${t("share")}</button>`:""}</div>`:""}`; }
   if(S.sheet&&S.sheet.type==="sum"){ const sh=S.sheet;
     return `<div class="sh"><b>${I("spark")} ${esc(sh.title)}</b><button class="x" data-a="close" aria-label="close">${I("x")}</button></div>
-    ${sh.busy?`<div class="empty"><div class="spin"></div>${t("sumWorking")}</div>`:sh.err?`<div class="empty">${esc(sh.err)}</div>`:`<div class="sumtext" dir="auto">${esc(sh.text).replace(/\*([^*\n]+)\*/g,"<b>$1</b>")}</div>
+    ${sh.busy?`<div class="empty"><div class="spin"></div>${t("sumWorking")}</div>`:sh.err?`<div class="empty">${esc(sh.err)}</div>`:`<div class="sumtext" dir="auto">${esc(sh.text).replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>").replace(/\*([^*\n]+)\*/g,"<b>$1</b>")}</div>
     <p class="m">${t("sumBasis").replace("{n}",sh.count||0)}</p>
     <div class="nact"><button class="chip" data-a="sumcopy">${I("copy")} ${t("copy")}</button>${navigator.share?`<button class="chip" data-a="sumshare">${I("share")} ${t("share")}</button>`:""}</div>`}`; }
   const sh=S.sheet;
