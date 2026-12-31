@@ -72,7 +72,12 @@ Deno.serve(async (req) => {
     const X = Object.fromEntries((exhibitors ?? []).map((x) => [x.id, x.data]));
     const who = (e: string) => (members ?? []).find((m) => m.email.toLowerCase() === String(e || "").toLowerCase())?.name || e;
     // ONLY what this person may see
-    let list = (notes ?? []).filter((n) => (n.visibility === "team" || n.author === user.id) && !String(n.body || "").startsWith("🤖"));
+    // notes this member may see: team notes, own notes, and "people I pick" notes addressed to them (any of their email aliases)
+    const { data: allMem } = await sb.from("members").select("email,name");
+    const myName = String((allMem ?? []).find((m) => m.email.toLowerCase() === email)?.name || "").trim().toLowerCase();
+    const myAl = new Set([email, ...(allMem ?? []).filter((m) => myName && String(m.name || "").trim().toLowerCase() === myName).map((m) => m.email.toLowerCase())]);
+    const toMe = (lst: any) => Array.isArray(lst) && lst.some((e: string) => myAl.has(String(e).toLowerCase()));
+    let list = (notes ?? []).filter((n) => (n.visibility === "team" || n.author === user.id || (n.visibility === "some" && toMe(n.to_list))) && !String(n.body || "").startsWith("🤖"));
     let title = "";
     if (scope === "day") {
       const d = String(body.date || ""); title = d;
@@ -93,7 +98,7 @@ Deno.serve(async (req) => {
     // files attached to the chosen notes - only ones this person may see
     const noteIds = list.slice(-200).map((n) => n.id);
     const { data: frows } = noteIds.length ? await sb.from("files").select("*").in("note_id", noteIds).order("created_at") : { data: [] as any[] };
-    const fileRows = (frows ?? []).filter((f: any) => f.visibility === "team" || f.owner === user.id);
+    const fileRows = (frows ?? []).filter((f: any) => f.visibility === "team" || f.owner === user.id || (f.visibility === "some" && toMe(f.to_list)));
     const docBlocks: any[] = []; const fileLines: string[] = []; let pdfBytes = 0;
     for (const f of fileRows.slice(-MAX_FILES)) {
       const nm = String(f.name || "file"); const ext = (nm.split(".").pop() || "").toLowerCase();
@@ -116,7 +121,7 @@ Deno.serve(async (req) => {
     const lines = list.slice(-200).map((n) => {
       const m = n.meeting_id ? M[n.meeting_id] : null; const x = n.exhibitor_id ? X[n.exhibitor_id] : null;
       const about = m ? `meeting "${m.title}"${m.stand ? " @" + m.stand : ""}` : x ? `company "${x.name}"${x.stand ? " @" + x.stand : ""}` : (n.exhibitor_id ? `company id ${n.exhibitor_id}` : "general");
-      return `- [${munichTime(n.created_at, tz)}] ${who(n.author_email)} (${n.visibility === "team" ? "team" : "private-own"}, ${n.kind || "fair"}) about ${about}${pc(n.id) ? `, ${pc(n.id)} photos` : ""}${fc(n.id) ? `, files: ${fc(n.id)}` : ""}:\n  ${String(n.body || "").replace(/\n/g, "\n  ")}`;
+      return `- [${munichTime(n.created_at, tz)}] ${who(n.author_email)} (${n.visibility === "team" ? "team" : n.visibility === "some" ? "to chosen people" : "private-own"}, ${n.kind || "fair"}) about ${about}${pc(n.id) ? `, ${pc(n.id)} photos` : ""}${fc(n.id) ? `, files: ${fc(n.id)}` : ""}:\n  ${String(n.body || "").replace(/\n/g, "\n  ")}`;
     }).join("\n");
 
     const sys = lang === "he"
