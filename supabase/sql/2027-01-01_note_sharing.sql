@@ -16,3 +16,5 @@ drop policy if exists photos_obj_read on storage.objects;
 create policy photos_obj_read on storage.objects for select using (bucket_id = 'photos' and is_member() and ((storage.foldername(name))[1] = auth.uid()::text or exists (select 1 from public.photos p where p.path = objects.name and (p.visibility = 'team' or (p.visibility = 'some' and public.sees_some(p.to_list))))));
 drop policy if exists files_obj_read on storage.objects;
 create policy files_obj_read on storage.objects for select using (bucket_id = 'files' and is_member() and ((storage.foldername(name))[1] = auth.uid()::text or exists (select 1 from public.files f where f.path = objects.name and (f.visibility = 'team' or (f.visibility = 'some' and public.sees_some(f.to_list))))));
+-- visibility check constraints now allow 'some' (notes, photos, files) - applied 31.12.2026 23:45
+-- (each table's visibility check: visibility in ('private','team','some'))
