@@ -1,5 +1,5 @@
 // Klil Exhibitions - on-demand AI summary for a team member.
-// POST {scope:"day"|"exhibitor"|"meeting"|"mine", event_id, date?, exhibitor_ids?, meeting_id?, lang?}
+// POST {scope:"day"|"exhibitor"|"meeting"|"mine"|"all", question?, event_id, date?, exhibitor_ids?, meeting_id?, lang?}
 // with the member's own Bearer token. Uses ONLY notes that member may see: team notes + their own private notes.
 // Needs secret ANTHROPIC_API_KEY (entered by Roy in Supabase -> Edge Functions -> Secrets).
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
@@ -49,6 +49,7 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const scope = String(body.scope || "day"); const lang = body.lang === "en" ? "en" : "he";
+    const question = String(body.question || "").trim().slice(0, 600);
     const eventId = String(body.event_id || "");
     if (!eventId) return json({ error: "event" }, 400);
 
@@ -82,6 +83,8 @@ Deno.serve(async (req) => {
       title = String(body.title || ids[0] || "");
     } else if (scope === "meeting") {
       list = list.filter((n) => n.meeting_id === body.meeting_id); title = M[body.meeting_id]?.title || "";
+    } else if (scope === "all") {
+      title = ev?.data?.name || "";
     } else if (scope === "mine") {
       list = list.filter((n) => n.author === user.id); title = mem.name || email;
     } else return json({ error: "scope" }, 400);
@@ -119,12 +122,17 @@ Deno.serve(async (req) => {
     const sys = lang === "he"
       ? `אתה מסכם הערות של משלחת קליל תעשיות (מערכות אלומיניום לחלונות, דלתות וחזיתות) בתערוכה ${ev?.data?.name || ""}. כתוב בעברית מקצועית, ידידותית וקצרה. השתמש במקף רגיל (-), לעולם לא במקף ארוך. שמות חברות ואנשים באנגלית כפי שנכתבו. מונחים: "אקסטרוזיה" (לא "מיצוק"), "טבעים" (לא "תבניות"). רק מה שכתוב בהערות - אסור להמציא עובדות, מחירים או מספרים. מספרים, מחירים וזמני אספקה בדיוק כפי שנכתבו. מבנה: שורת כותרת, 3-5 נקודות עיקריות, לפי חברה/פגישה 1-3 נקודות, "משימות להמשך" (מי, מה, עד מתי אם כתוב), ו"פתוח לבירור" אם יש. טקסט פשוט, אפשר *מודגש* כמו בוואטסאפ, בלי סימני markdown אחרים.`
       : `You summarize notes written by the Klil Industries delegation (aluminium window, door and facade systems) at ${ev?.data?.name || "the fair"}. Write short, friendly, professional English. Use plain hyphens, never long dashes. Only what the notes say - never invent facts, prices or numbers; keep numbers exactly as written. Structure: a title line, 3-5 key points, 1-3 points per company/meeting, "Follow-ups" (who, what, by when if stated), and "Open questions" if any. Plain text; *bold* allowed as in WhatsApp, no other markdown.`;
+    const bgL = scope === "exhibitor" ? ((body.exhibitor_ids || []).map((i: any) => X[String(i)]).filter(Boolean).map((x: any) => x.bg ? `Background of ${x.name}: ownership ${x.bg.own_en || "-"}; management ${x.bg.ceo_en || "-"}` : "").filter(Boolean).join("\n")) : "";
+    const qsys = lang === "he"
+      ? `אתה עונה על שאלה של חבר במשלחת קליל תעשיות (מערכות אלומיניום לחלונות, דלתות וחזיתות) בתערוכה ${ev?.data?.name || ""}, רק על סמך ההערות והקבצים שמצורפים כאן. כתוב בעברית קצרה וברורה, מקף רגיל בלבד. שמות חברות ואנשים באנגלית כפי שנכתבו. מונחים: "אקסטרוזיה", "טבעים". אחרי כל טענה ציין בסוגריים מאיפה היא: (שם הכותב, תאריך ושעה) או (קובץ: שם). אם ההערות לא עונות על השאלה - כתוב בפשטות שאין על זה מידע ברשומות, ואל תנחש. אם יש סתירה בין הערות - ציין אותה. מספרים, מחירים וזמנים בדיוק כפי שנכתבו. טקסט פשוט, אפשר *מודגש*.`
+      : `You answer a question from a member of the Klil Industries delegation (aluminium window, door and facade systems) at ${ev?.data?.name || "the fair"}, using ONLY the notes and files given here. Short, clear English, plain hyphens only. After each claim give its source in brackets: (author, date and time) or (file: name). If the notes do not answer the question, say plainly there is nothing on it in the notes - never guess. Point out contradictions between notes. Keep numbers, prices and times exactly as written. Plain text; *bold* allowed.`;
+    const qask = `Question: ${question}\n${bgL ? "\n" + bgL + "\n" : ""}\nNotes (oldest first, each with author and time):\n${lines}${fileLines.length ? `\n\nAttached files:\n${fileLines.join("\n")}` : ""}`;
     const ask = `${scope === "day" ? "Summary of the day " + title : scope === "mine" ? "Summary of my notes" : "Summary for " + title}\n\nNotes (oldest first):\n${lines}${fileLines.length ? `\n\nAttached files (background material added to the notes; use what is relevant, say which file a point comes from):\n${fileLines.join("\n")}` : ""}`;
 
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: MODEL, max_tokens: 1500, system: sys, messages: [{ role: "user", content: [...docBlocks, { type: "text", text: ask }] }] }),
+      body: JSON.stringify({ model: MODEL, max_tokens: 1500, system: question ? qsys : sys, messages: [{ role: "user", content: [...docBlocks, { type: "text", text: question ? qask : ask }] }] }),
     });
     const j = await r.json();
     if (!r.ok) return json({ error: "ai", detail: String(j?.error?.message || r.status).slice(0, 200) }, 502);
