@@ -290,7 +290,7 @@ async function companySummaries() {
     ].filter(Boolean).join("\n");
     const h = await sha(input);
     if (d.ai && d.ai.h === h) { same++; continue; }
-    const sys = `You write a very short company brief for the Klil Industries delegation (aluminium window, door and facade systems) at a trade fair. Use ONLY the information given - never invent facts, names, prices or numbers. Return strict JSON: {"he":"...","en":"..."}. Each value: 3-4 short lines, plain text, no markdown, plain hyphens (never long dashes). Cover: who met them and what came out of it, what is worth looking at / asking at the stand, and any open point. Hebrew: professional and friendly, company and person names in English as written; use "אקסטרוזיה" (never "מיצוק") and "טבעים" (never "תבניות").`;
+    const sys = `You write a very short company brief for the Klil Industries delegation (aluminium window, door and facade systems) at a trade fair. Use ONLY the information given - never invent facts, names, prices or numbers. Return strict JSON: {"he":"...","en":"..."}. Each value: 3-4 short lines separated by \n, each line one point, plain text, no markdown, plain hyphens (never long dashes). Do NOT repeat ownership, management, stand or country - they are shown separately. Cover: who met them and what came out of it, what is worth looking at / asking at the stand, and any open point. Hebrew: professional and friendly; company and person names in English as written; write "קליל" for Klil and "ביתן" for a stand; use "אקסטרוזיה" (never "מיצוק") and "טבעים" (never "תבניות").`;
     try {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
