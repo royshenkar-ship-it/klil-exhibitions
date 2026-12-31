@@ -271,7 +271,7 @@ async function loadEvent(){
     sb.from("exhibitors").select("*").eq("event_id",id),
     sb.from("notes").select("*").eq("event_id",id).order("created_at",{ascending:false}),
     sb.from("photos").select("*").eq("event_id",id).order("created_at",{ascending:true})]);
-  S.meetings=(mt.data||[]).map(r=>({id:r.id,...r.data,_owner:r.owner||null,_vis:r.visibility||"team"})).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  S.meetings=(mt.data||[]).filter(r=>!(r.data&&r.data.hidden)).map(r=>tidyMeeting({id:r.id,...r.data,_owner:r.owner||null,_vis:r.visibility||"team"})).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
   const at=await sb.from("attend").select("*"); if(!at.error) S.attend=at.data||[];
   const vs=await sb.from("visits").select("exhibitor_id,state"); if(!vs.error){ S.visits=Object.fromEntries((vs.data||[]).map(r=>[r.exhibitor_id,r.state])); try{localStorage.setItem("kx-visits",JSON.stringify(S.visits));}catch(e){} }
   if(S.me&&S.me.role==="admin"){ loadTeamBadges().then(()=>{ if(S.tab==="team") render(); }).catch(()=>{}); }
@@ -462,12 +462,17 @@ async function setGoing(mid,going){
   const r=await sb.from("attend").upsert(row); if(r.error){toast(r.error.message);return;}
   S.attend=S.attend.filter(x=>!(x.meeting_id===mid&&x.user_id===S.user.id)).concat([row]); render();
 }
+
+/* ---------- meeting display: short titles and stand codes (raw values kept for saving) ---------- */
+function cleanTitle(t){ const o=String(t||""); let x=o.replace(/^\s*BAU\s*[:\-]\s*/i,"").replace(/\(\s*\d{1,2}(:\d{2})?\s*(AM|PM)?\s*(-\s*\d{1,2}:\d{2})?\s*\)/gi,"").replace(/@\s*\d{1,2}:\d{2}\s*German time/i,"").replace(/[-–]?\s*to be confirmed|[-–]?\s*to confirm\b/gi,"").replace(/\bKLIL\s+(AND|&)\s+/gi,"").replace(/\s+(AND|&)\s+KLIL\b/gi,"").replace(/[-–]\s*KLIL\b/gi,"").replace(/\bKLIL\s*[-–:]\s*/gi,"").replace(/\s{2,}/g," ").replace(/[\s\-–:!,]+$/,"").trim(); return x||o; }
+function cleanStand(s){ const o=String(s||""); let m=o.match(/\b([A-C]\d)\s*\.\s*(\d{2,3})\b/i); if(m) return (m[1]+"."+m[2]).toUpperCase(); m=o.match(/hall\s*([A-C]\d)\D{0,12}?(?:stand|booth)\s*(\d{2,3})/i); if(m) return (m[1]+"."+m[2]).toUpperCase(); return o; }
+function tidyMeeting(o){ const raw={title:o.title,stand:o.stand}; o.title=o.label||cleanTitle(o.title); o.stand=cleanStand(o.stand); Object.defineProperty(o,"_raw",{value:raw,enumerable:false}); return o; }
 async function setInvite(mid,email,v){
   if(needOnline()) return;
   const m=S.meetings.find(x=>x.id===mid); if(!m) return;
   const inv={...(m.invites||Object.fromEntries(S.members.map(x=>[x.email.toLowerCase(),inviteOf(m,x.email)]).filter(([,val])=>val)))};
   if(v) inv[email.toLowerCase()]=v; else delete inv[email.toLowerCase()];
-  const {id,_owner,_vis,...data}=m; data.invites=inv;
+  const {id,_owner,_vis,...data}=m; data.invites=inv; if(m._raw){ data.title=m._raw.title; data.stand=m._raw.stand; }
   const r=await sb.from("meetings").update({data,updated_at:new Date().toISOString()}).eq("id",mid); if(r.error){toast(r.error.message);return;}
   m.invites=inv; render();
 }
@@ -980,7 +985,7 @@ function vTeam(){
   <div class="lbl">${t("sumTitle")}</div><p class="m">${t("sumHint")}</p><div class="seg"><button class="${S.sumOn===true?"on":""}" data-a="sumrel" data-v="1">${I("users")} ${t("sumOn")}</button><button class="${S.sumOn===false?"on":""}" data-a="sumrel" data-v="0">${I("lock")} ${t("sumOff")}</button></div><div class="m" id="sumres">${S.sumOn===undefined?t("loading"):S.sumOn?t("sumIsOn"):t("sumIsOff")}</div>
   <div class="lbl">${t("exportNotes")}</div><p class="m">${t("exportHint")}</p><button class="btn ghost" data-a="exportnotes">${I("down")} ${t("exportNotes")}</button><div id="expres" class="m"></div><div class="lbl">${t("importPlan")}</div><p class="m">${t("importHint")}</p><label class="btn ghost">${t("chooseFile")}<input type="file" accept=".json,application/json" hidden id="impfile"></label><div id="impres" class="m"></div>`:""}
   <p></p><div class="lbl">${t("lang")}</div><div class="seg"><button class="${LANG==="he"?"on":""}" data-setlang="he">עברית</button><button class="${LANG==="en"?"on":""}" data-setlang="en">English</button></div>
-  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button><p class="m" style="margin-top:18px">v44</p>`;
+  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button><p class="m" style="margin-top:18px">v45</p>`;
 }
 function vSheet(){
   if(S.sheet&&S.sheet.type==="calsub"){ const sh=S.sheet; const https="https:"+(sh.url||""), webcal="webcal:"+(sh.url||"");

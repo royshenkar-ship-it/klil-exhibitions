@@ -149,7 +149,8 @@ async function importCalendarInbox(tok: string) {
       if (row) {
         const d = row.data || {}; const isCal = String(row.id).startsWith("cal-");
         const inv = { ...(d.invites || {}) }; for (const x of invited) inv[x] = inv[x] || "required";
-        const status = agreed === true ? "booked" : agreed === false && isCal ? "notbooked" : d.status;
+        // statusLock: Roy confirmed the status by hand (e.g. the company confirmed by mail / WeChat) - the calendar never changes it
+        const status = d.statusLock ? d.status : agreed === true ? "booked" : agreed === false && isCal ? "notbooked" : d.status;
         const nd = { ...d, status, calRemoved: undefined, calUid: uid, date: e.date, start: e.start, end: end || d.end || "", invites: Object.keys(inv).length ? inv : d.invites, ...(isCal ? { title: String(e.title || "").slice(0, 200), stand: String(e.location || "").slice(0, 120) } : {}) };
         const vis = isCal && invited.length ? "team" : row.visibility;
         if (JSON.stringify(nd) === JSON.stringify(d) && vis === row.visibility) continue;
