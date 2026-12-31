@@ -13,7 +13,7 @@ const sb = createClient(SB_URL, SB_SERVICE, { auth: { persistSession: false } })
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "authorization, content-type, apikey, x-client-info", "access-control-allow-methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", ...CORS } });
 
-let server: webpush.ApplicationServer | null = null; let pubKey = "";
+let server: webpush.ApplicationServer | null = null; let pubKey = ""; let lastErrors: string[] = [];
 async function app() {
   if (server) return server;
   let { data } = await sb.from("push_cfg").select("v").eq("k", "vapid").maybeSingle();
@@ -35,13 +35,15 @@ async function sendTo(emails: string[], msg: (lang: string) => { title: string; 
   const { data: subs } = await sb.from("push_subs").select("endpoint,email,sub").in("email", set);
   const { data: mem } = await sb.from("members").select("email,lang");
   const langOf = (e: string) => (mem ?? []).find((m) => m.email.toLowerCase() === e)?.lang === "en" ? "en" : "he";
-  let sent = 0;
+  let sent = 0; lastErrors = [];
   for (const s of subs ?? []) {
     try {
       await as.subscribe(s.sub as any).pushTextMessage(JSON.stringify(msg(langOf(s.email))), { ttl: 6 * 3600, urgency: "high" as any });
       sent++;
     } catch (e) {
       const st = (e as any)?.response?.status;
+      let txt = ""; try { txt = await (e as any)?.response?.text(); } catch { /* */ }
+      lastErrors.push(`${st || ""} ${String((e as Error)?.message || e).slice(0, 120)} ${String(txt || "").slice(0, 160)}`.trim());
       if (st === 404 || st === 410) await sb.from("push_subs").delete().eq("endpoint", s.endpoint);
     }
   }
@@ -71,7 +73,7 @@ Deno.serve(async (req) => {
 
     if (body.action === "test") {
       const sent = await sendTo(aliases(email), (l) => ({ title: l === "en" ? "🔔 Klil Fairs - test" : "🔔 קליל תערוכות - בדיקה", body: l === "en" ? "Notifications work on this phone." : "ההתראות עובדות בטלפון הזה.", url: APP_URL, tag: "test" }));
-      await bump(); return json({ sent });
+      await bump(); return json({ sent, errors: lastErrors });
     }
 
     if (body.action === "send") {
@@ -95,7 +97,7 @@ Deno.serve(async (req) => {
         url: APP_URL + "?n=" + encodeURIComponent(n.id),
         tag: "n-" + n.id,
       }));
-      await bump(); return json({ sent, recipients: to.length });
+      await bump(); return json({ sent, recipients: to.length, errors: lastErrors });
     }
     return json({ error: "bad_request" }, 400);
   } catch (e) {
