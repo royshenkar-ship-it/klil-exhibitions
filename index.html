@@ -32,6 +32,7 @@ h2{font-size:18px;margin:16px 0 8px}
 .lbl{font-size:12px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 6px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:8px 0}
 .card.tap{cursor:pointer}
+.thumbs .add.cam{font-size:26px}
 .card.tome{border-inline-start:4px solid #F58344}
 .badge.to{background:#FDE7D8;color:#8A3B0F}
 @media (prefers-color-scheme:dark){.badge.to{background:#4A2A16;color:#F7C9A8}}
@@ -877,7 +878,7 @@ function vTeam(){
   <div class="lbl">${t("sumTitle")}</div><p class="m">${t("sumHint")}</p><div class="seg"><button class="${S.sumOn===true?"on":""}" data-a="sumrel" data-v="1">${I("users")} ${t("sumOn")}</button><button class="${S.sumOn===false?"on":""}" data-a="sumrel" data-v="0">${I("lock")} ${t("sumOff")}</button></div><div class="m" id="sumres">${S.sumOn===undefined?t("loading"):S.sumOn?t("sumIsOn"):t("sumIsOff")}</div>
   <div class="lbl">${t("exportNotes")}</div><p class="m">${t("exportHint")}</p><button class="btn ghost" data-a="exportnotes">${I("down")} ${t("exportNotes")}</button><div id="expres" class="m"></div><div class="lbl">${t("importPlan")}</div><p class="m">${t("importHint")}</p><label class="btn ghost">${t("chooseFile")}<input type="file" accept=".json,application/json" hidden id="impfile"></label><div id="impres" class="m"></div>`:""}
   <p></p><div class="lbl">${t("lang")}</div><div class="seg"><button class="${LANG==="he"?"on":""}" data-setlang="he">עברית</button><button class="${LANG==="en"?"on":""}" data-setlang="en">English</button></div>
-  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button><p class="m" style="margin-top:18px">v35</p>`;
+  <p class="m">${esc(S.user.email)}</p><button class="btn ghost" data-a="signout">${t("signOut")}</button><p class="m" style="margin-top:18px">v36</p>`;
 }
 function vSheet(){
   if(S.sheet&&S.sheet.type==="calsub"){ const sh=S.sheet; const https="https:"+(sh.url||""), webcal="webcal:"+(sh.url||"");
@@ -973,7 +974,7 @@ function vSheet(){
     <div class="lbl">${t("about")}</div><select id="nlink">${opts.join("")}</select>
     <input type="search" id="nsearch" placeholder="${t("nsearchPh")}" value="${esc(S.ns)}" style="margin-top:6px"><div id="nsres">${nsResults()}</div>
     <div class="lbl">${t("note")}</div><textarea id="nbody" dir="auto" placeholder="...">${esc(d.body||"")}</textarea>
-    <div class="lbl">${t("photos")}${d.id?` <span style="text-transform:none;font-weight:400">- ${t("rmHint")}</span>`:""}</div><div class="thumbs">${existing.map(p=>`<span class="ph"><img data-p="${esc(p.path)}" alt=""><button data-rmold="${esc(p.path)}">✕</button></span>`).join("")}${(d.newPhotos||[]).map((b,i)=>`<span class="ph"><img src="${URL.createObjectURL(b)}" alt=""><button data-rmnew="${i}">✕</button></span>`).join("")}<label class="add">+<input type="file" accept="image/*" multiple hidden id="nfile"></label></div>
+    <div class="lbl">${t("photos")}${d.id?` <span style="text-transform:none;font-weight:400">- ${t("rmHint")}</span>`:""}</div><div class="thumbs">${existing.map(p=>`<span class="ph"><img data-p="${esc(p.path)}" alt=""><button data-rmold="${esc(p.path)}">✕</button></span>`).join("")}${(d.newPhotos||[]).map((b,i)=>`<span class="ph"><img src="${URL.createObjectURL(b)}" alt=""><button data-rmnew="${i}">✕</button></span>`).join("")}<label class="add cam" aria-label="camera">📷<input type="file" accept="image/*" capture="environment" hidden id="ncam"></label><label class="add">+<input type="file" accept="image/*" multiple hidden id="nfile"></label></div>
     <div class="lbl">${t("files")}</div><div class="flist">${(d.id?(S.files||[]).filter(f=>f.note_id===d.id&&!(d.removeFiles||[]).includes(f.path)):[]).map(f=>fileChip(f,`<button class="frm" data-rmfold="${esc(f.path)}" aria-label="remove">✕</button>`)).join("")}${(d.newFiles||[]).map((f,i)=>fileChip({name:f.name,size:f.size},`<button class="frm" data-rmfnew="${i}" aria-label="remove">✕</button>`)).join("")}<label class="chip fadd">📎 ${t("attachFile")}<input type="file" accept="${FILE_ACCEPT}" multiple hidden id="ffile"></label></div><p class="m" style="margin-top:4px">${t("fileHint")}</p>
     <div class="lbl">${t("kindLbl")}</div><div class="seg"><button class="${d.kind==="prep"?"on":""}" data-kind="prep">${I("compass")} ${t("prep")}</button><button class="${d.kind!=="prep"?"on":""}" data-kind="fair">${I("hall")} ${t("atFair")}</button></div>
     <div class="lbl">${t("toLbl")}</div><select id="nto" data-a="nto"><option value="">${t("toNone")}</option>${S.members.filter(x=>!myEmails().includes(x.email.toLowerCase())).filter((x,i,a)=>a.findIndex(y=>String(y.name||y.email)===String(x.name||x.email))===i).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""))).map(x=>`<option value="${esc(x.email.toLowerCase())}" ${aliasesOf(x.email).includes(String(d.to_email||"").toLowerCase())?"selected":""}>${esc(x.name||x.email)}</option>`).join("")}</select>${d.to_email?`<p class="m" style="margin-top:4px">${t("toHint")}</p>`:""}
@@ -1091,7 +1092,7 @@ document.addEventListener("change",async e=>{
     out.textContent=t("imported")+" - "+res.join(", "); localStorage.removeItem("kx-cache"); await loadAll();
   }catch(err){out.textContent=String(err.message||err);} return;}
   if(e.target.id==="ffile"){readNoteForm(); for(const f of e.target.files){ if(f.size>FILE_MAX){toast(t("fileBig"));continue;} S.sheet.d.newFiles.push({name:f.name,type:f.type,size:f.size,blob:f}); } render();}
-  if(e.target.id==="nfile"){readNoteForm(); for(const f of e.target.files){S.sheet.d.newPhotos.push(await shrink(f));} render();}
+  if(e.target.id==="nfile"||e.target.id==="ncam"){readNoteForm(); for(const f of e.target.files){S.sheet.d.newPhotos.push(await shrink(f));} render();}
 });
 document.addEventListener("input",e=>{if(e.target.id==="nbody"){saveDraft();return;} if(e.target.id==="nsearch"){S.ns=e.target.value; const r=$("#nsres"); if(r) r.innerHTML=nsResults(); return;} if(e.target.id==="q"){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$("#q");q.focus();try{q.setSelectionRange(pos,pos);}catch(_){}}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"){if(e.target.id==="em")sendCode();if(e.target.id==="cd")verifyCode();}});
