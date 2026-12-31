@@ -253,6 +253,62 @@ async function runExport() {
   return { ok: true, notes: keep.length, newPhotos, folders: Object.keys(byEvent) };
 }
 
+// ---- Company "תקציר" (short AI summary) for the company card ----
+// Uses ONLY team-shared notes, team recommendations, meeting titles/dates and the public background.
+// Never private notes. Regenerates only when the inputs changed (hash), at most AI_MAX per run.
+const AI_KEY = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
+const AI_MODEL = Deno.env.get("SUMMARY_MODEL") || "claude-sonnet-5";
+const AI_MAX = 12;
+async function sha(t: string) { const b = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map((x) => x.toString(16).padStart(2, "0")).join(""); }
+async function companySummaries() {
+  if (!AI_KEY) return { skipped: "no ANTHROPIC_API_KEY" };
+  const [{ data: ex }, { data: notes }, { data: meetings }, { data: recs }, { data: members }] = await Promise.all([
+    sb.from("exhibitors").select("id,event_id,data"),
+    sb.from("notes").select("id,author_email,exhibitor_id,meeting_id,body,visibility,kind,created_at,to_email").eq("visibility", "team").order("created_at"),
+    sb.from("meetings").select("id,event_id,data,visibility"),
+    sb.from("recs").select("exhibitor_id,author_email,reason"),
+    sb.from("members").select("email,name"),
+  ]);
+  const who = (e: string) => (members ?? []).find((m) => m.email.toLowerCase() === String(e || "").toLowerCase())?.name || e;
+  let made = 0, same = 0, empty = 0; const errors: string[] = [];
+  for (const x of ex ?? []) {
+    if (made >= AI_MAX) break;
+    const d = x.data || {};
+    const ms = (meetings ?? []).filter((m) => m.visibility !== "private" && m.event_id === x.event_id && (m.data?.exhibitor === x.id || (d.stand && m.data?.stand === d.stand)));
+    const mids = new Set(ms.map((m) => m.id));
+    const ns = (notes ?? []).filter((n) => n.exhibitor_id === x.id || (n.meeting_id && mids.has(n.meeting_id)));
+    const rs = (recs ?? []).filter((r) => r.exhibitor_id === x.id);
+    if (!ns.length && !rs.length) { empty++; continue; }
+    const bg = d.bg ? `Ownership: ${d.bg.own_en || ""}. Management: ${d.bg.ceo_en || ""}.` : "";
+    const input = [
+      `Company: ${d.name} (${d.country || ""}), stand ${d.stand || ""}`,
+      bg,
+      (d.contacts || []).length ? "Klil's contacts there: " + d.contacts.map((c: any) => c.n + (c.r ? " (" + c.r + ")" : "")).join(", ") : "",
+      ms.length ? "Meetings: " + ms.map((m) => `${m.data?.title} ${m.data?.date || ""} ${m.data?.start || ""}${m.data?.status === "notbooked" ? " (not booked)" : ""}`).join("; ") : "",
+      rs.length ? "Team recommendations to visit: " + rs.map((r) => `${who(r.author_email)}: ${r.reason || "(no reason)"}`).join("; ") : "",
+      ns.length ? "Team notes (oldest first):\n" + ns.map((n) => `- ${String(n.created_at).slice(0, 10)} ${who(n.author_email)}${n.kind === "prep" ? " [prep]" : ""}${n.to_email ? " [for " + who(n.to_email) + "]" : ""}: ${String(n.body || "").slice(0, 1500)}`).join("\n") : "",
+    ].filter(Boolean).join("\n");
+    const h = await sha(input);
+    if (d.ai && d.ai.h === h) { same++; continue; }
+    const sys = `You write a very short company brief for the Klil Industries delegation (aluminium window, door and facade systems) at a trade fair. Use ONLY the information given - never invent facts, names, prices or numbers. Return strict JSON: {"he":"...","en":"..."}. Each value: 3-4 short lines, plain text, no markdown, plain hyphens (never long dashes). Cover: who met them and what came out of it, what is worth looking at / asking at the stand, and any open point. Hebrew: professional and friendly, company and person names in English as written; use "אקסטרוזיה" (never "מיצוק") and "טבעים" (never "תבניות").`;
+    try {
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "x-api-key": AI_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({ model: AI_MODEL, max_tokens: 700, system: sys, messages: [{ role: "user", content: input }] }),
+      });
+      const j = await r.json();
+      if (!r.ok) { errors.push(String(j?.error?.message || r.status).slice(0, 120)); continue; }
+      const txt = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("").trim();
+      const o = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
+      const { data: cur } = await sb.from("exhibitors").select("data").eq("id", x.id).single();
+      await sb.from("exhibitors").update({ data: { ...(cur?.data || d), ai: { he: String(o.he || ""), en: String(o.en || ""), at: new Date().toISOString(), h } }, updated_at: new Date().toISOString() }).eq("id", x.id);
+      made++;
+    } catch (e) { errors.push(String((e as Error).message || e).slice(0, 120)); }
+  }
+  return { made, same, empty, errors };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const u = new URL(req.url);
@@ -297,7 +353,9 @@ Deno.serve(async (req) => {
     const imported = await importSummaries(dtok);
     const calendar = await importCalendarInbox(dtok);
     const res = await runExport();
-    return json({ imported, calendar, calDiag, ...res });
+    let ai: any = null;
+    try { ai = await companySummaries(); } catch (e) { ai = { error: String((e as Error).message || e) }; }
+    return json({ imported, calendar, calDiag, ai, ...res });
   } catch (e) {
     return json({ error: String((e as Error).message || e) }, 500);
   }
