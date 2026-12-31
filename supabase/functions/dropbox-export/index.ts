@@ -295,11 +295,12 @@ async function companySummaries() {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "x-api-key": AI_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: AI_MODEL, max_tokens: 700, system: sys, messages: [{ role: "user", content: input }] }),
+        body: JSON.stringify({ model: AI_MODEL, max_tokens: 2000, system: sys, messages: [{ role: "user", content: input }] }),
       });
       const j = await r.json();
       if (!r.ok) { errors.push(String(j?.error?.message || r.status).slice(0, 120)); continue; }
       const txt = (j.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("").trim();
+      if (txt.indexOf("{") < 0) { errors.push("no json: " + String(j.stop_reason) + " " + txt.slice(0, 80)); continue; }
       const o = JSON.parse(txt.slice(txt.indexOf("{"), txt.lastIndexOf("}") + 1));
       const { data: cur } = await sb.from("exhibitors").select("data").eq("id", x.id).single();
       await sb.from("exhibitors").update({ data: { ...(cur?.data || d), ai: { he: String(o.he || ""), en: String(o.en || ""), at: new Date().toISOString(), h } }, updated_at: new Date().toISOString() }).eq("id", x.id);
