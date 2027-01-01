@@ -171,12 +171,25 @@ async function importCalendarInbox(tok: string) {
         meetings.push({ id, data, owner: roy.id, visibility: invited.length ? "team" : "private" }); n++;
       }
     }
-    // removed from the calendar: delete meetings that came from the calendar; plan meetings are only unlinked
-    if (j.complete !== false) {
+    // Roy's calendar is the only source for Roy's meetings. After a complete, non-empty read:
+    // - calendar-made meetings ("cal-") no longer in the calendar are deleted;
+    // - Roy's plan meetings (owner null, not "own-"/"cal-") that are not linked to a calendar event are deleted,
+    //   unless notes/photos/files hang on them - then they are only marked calRemoved.
+    // Meetings team members made themselves ("own-", owner = that member) are never touched.
+    if (j.complete !== false && list.length) {
       for (const r of meetings) {
-        const uid = r.data?.calUid; if (!uid || seen.has(uid)) continue;
-        if (String(r.id).startsWith("cal-")) { await sb.from("meetings").delete().eq("id", r.id); n++; }
-        else { const { calUid, ...rest } = r.data; await sb.from("meetings").update({ data: { ...rest, calRemoved: true }, updated_at: new Date().toISOString() }).eq("id", r.id); n++; }
+        const id = String(r.id); const uid = r.data?.calUid;
+        if (uid && seen.has(uid)) continue;
+        if (id.startsWith("own-")) continue;
+        if (id.startsWith("cal-")) { if (!uid) continue; await sb.from("meetings").delete().eq("id", r.id); n++; continue; }
+        if (r.owner) continue; // not a plan meeting
+        const [nt, ph, fl] = await Promise.all(["notes", "photos", "files"].map((t) => sb.from(t).select("id", { count: "exact", head: true }).eq("meeting_id", r.id)));
+        if ((nt.count || 0) + (ph.count || 0) + (fl.count || 0) === 0) {
+          await sb.from("attend").delete().eq("meeting_id", r.id);
+          await sb.from("meetings").delete().eq("id", r.id); n++;
+        } else if (uid || !r.data?.calRemoved) {
+          const { calUid, ...rest } = r.data || {}; await sb.from("meetings").update({ data: { ...rest, calRemoved: true }, updated_at: new Date().toISOString() }).eq("id", r.id); n++;
+        }
       }
     }
   }
