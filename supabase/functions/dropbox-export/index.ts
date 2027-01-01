@@ -136,7 +136,10 @@ async function importCalendarInbox(tok: string) {
       const uid = String(e.uid).slice(0, 200); seen.add(uid);
       const end = /^\d{2}:\d{2}$/.test(e.end || "") ? e.end : "";
       const agreed = typeof e.agreed === "boolean" ? e.agreed : undefined;
-      const invited = [...new Set((e.attendees || []).map((x: string) => String(x).toLowerCase()))].filter((x) => memberSet.has(x) && !royEmails.has(x));
+      const invited = [...new Set((e.attendees || []).map((x: string) => String(x).toLowerCase()))].filter((x) => memberSet.has(x) && !royEmails.has(x)) as string[];
+      // optional guests in Roy's calendar -> "optional" invite in the app (the calendar decides required/optional)
+      const optional = new Set<string>((e.optional || []).map((x: string) => String(x).toLowerCase()));
+      const kind = (x: string) => (optional.has(x) ? "optional" : "required");
       let h = 0; for (const ch of uid) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
       const calId = "cal-" + h.toString(36) + "-" + uid.replace(/[^\w]/g, "").slice(0, 12);
       let row: any = meetings.find((r: any) => r.data?.calUid === uid);
@@ -148,7 +151,7 @@ async function importCalendarInbox(tok: string) {
       }
       if (row) {
         const d = row.data || {}; const isCal = String(row.id).startsWith("cal-");
-        const inv = { ...(d.invites || {}) }; for (const x of invited) inv[x] = inv[x] || "required";
+        const inv: Record<string, string> = { ...(d.invites || {}) }; for (const x of invited) inv[x] = Array.isArray(e.optional) ? kind(x) : (inv[x] || "required");
         // statusLock: Roy confirmed the status by hand (e.g. the company confirmed by mail / WeChat) - the calendar never changes it
         const status = d.statusLock ? d.status : agreed === true ? "booked" : agreed === false && isCal ? "notbooked" : d.status;
         const nd = { ...d, status, calRemoved: undefined, calUid: uid, date: e.date, start: e.start, end: end || d.end || "", invites: Object.keys(inv).length ? inv : d.invites, ...(isCal ? { title: String(e.title || "").slice(0, 200), stand: String(e.location || "").slice(0, 120) } : {}) };
@@ -161,7 +164,7 @@ async function importCalendarInbox(tok: string) {
         let id = calId;
         if (meetings.some((r: any) => r.id === id)) id = calId + "-" + Date.now().toString(36);
         const data: any = { title: String(e.title || "").slice(0, 200), date: e.date, start: e.start, end, stand: String(e.location || "").slice(0, 120), status: agreed === true ? "booked" : agreed === false ? "notbooked" : "own", source: "calendar", calUid: uid };
-        if (invited.length) data.invites = Object.fromEntries(invited.map((x) => [x, "required"]));
+        if (invited.length) data.invites = Object.fromEntries(invited.map((x) => [x, kind(x)]));
         let { error } = await sb.from("meetings").insert({ id, event_id: ev.id, owner: roy.id, visibility: invited.length ? "team" : "private", data, updated_at: new Date().toISOString() });
         if (error && /duplicate key/.test(error.message)) { // id taken by a row outside this event - use a unique one
           id = calId + "-" + String(ev.id).replace(/[^\w]/g, "").slice(0, 8) + Date.now().toString(36);
